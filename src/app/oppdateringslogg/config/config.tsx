@@ -900,6 +900,23 @@ export function lagOppdateringsloggConfig(): OppdateringsloggInnslag[] {
                 </>
             ),
             src: NyHjemSide
+        },
+        {
+            id: 52,
+            tittel: 'Gamle Modia personoversikt er nå faset ut',
+            dato: new Date('2026-12-01T00:00:00+01:00'),
+            aktiv: true,
+            ingress: (
+                <BodyShort>
+                    Gamle Modia personoversikt er faset ut. Alle bruker nå den nye løsningen, og det er ikke lenger
+                    mulig å bytte tilbake til den gamle.
+                </BodyShort>
+            ),
+            beskrivelse: (
+                <BodyShort>Hvis du opplever problemer, kan du kontakte oss ved å opprette en sak i Porten.</BodyShort>
+            )
+            // Importer et eventuelt bilde fra ./img/ og bruk det her.
+            // src: EksempelBilde
         }
     ];
 }
