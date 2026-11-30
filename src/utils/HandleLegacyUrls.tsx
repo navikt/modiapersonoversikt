@@ -1,15 +1,16 @@
 import { Loader } from '@navikt/ds-react';
-import { useLocation, useNavigate, useSearch } from '@tanstack/react-router';
+import { useLocation, useMatchRoute, useNavigate, useSearch } from '@tanstack/react-router';
 import { type PropsWithChildren, useEffect, useRef, useState } from 'react';
 import type { OppgaveDto } from 'src/generated/modiapersonoversikt-api';
 import { useSetUserContext } from 'src/lib/clients/contextholder';
 import { useOppgave } from 'src/lib/clients/modiapersonoversikt-api';
 import { useSettAktivBruker } from 'src/lib/hooks/useSettAktivBruker';
 import { trackDyplenkeFraEksternKilde } from 'src/utils/analytics';
+import { erGyldigishFnr } from 'src/utils/fnr-utils';
 import { loggEvent } from 'src/utils/logger/frontendLogger';
 
 function HandleLegacyUrls({ children }: PropsWithChildren) {
-    const { oppgaveId, sokFnrCode, henvendelseId, behandlingsId } = useSearch({ strict: false });
+    const { oppgaveId, sokFnr, sokFnrCode, henvendelseId, behandlingsId } = useSearch({ strict: false });
     const harFnrIUrl = useLocation({
         select: ({ searchStr }) => {
             const params = new URLSearchParams(searchStr);
@@ -17,9 +18,12 @@ function HandleLegacyUrls({ children }: PropsWithChildren) {
         }
     });
 
+    const match = useMatchRoute();
+    const fnrMatch = match({ to: '/person/$fnr' });
+    const validFnr = fnrMatch && erGyldigishFnr(fnrMatch.fnr ?? '') ? fnrMatch.fnr : undefined;
     const settGjeldendeBruker = useSettAktivBruker();
     const navigate = useNavigate();
-    const [delayRender, setDelayRender] = useState(!!oppgaveId);
+    const [delayRender, setDelayRender] = useState(!!validFnr || !!oppgaveId);
     const { data: oppgaveData, isLoading } = useOppgave(oppgaveId);
     const hasHandled = useRef(false);
     const setUserContext = useSetUserContext();
@@ -50,7 +54,7 @@ function HandleLegacyUrls({ children }: PropsWithChildren) {
                 }
             );
         } else {
-            handleLegacyUrls(undefined, traadId, oppgaveId, oppgaveData);
+            handleLegacyUrls(sokFnr ?? validFnr, traadId, oppgaveId, oppgaveData);
             setDelayRender(false);
         }
     }, [isLoading, oppgaveData]);
