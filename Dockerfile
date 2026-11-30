@@ -4,7 +4,7 @@ USER root
 RUN npm install -g pnpm@12.23.0
 
 WORKDIR /app
-COPY pnpm-lock.yaml  /app
+COPY pnpm-lock.yaml pnpm-workspace.yaml /app/
 RUN --mount=type=secret,id=node_auth_token \
   env "pnpm_config_//npm.pkg.github.com/:_authToken=$(cat /run/secrets/node_auth_token)" \
   pnpm fetch
