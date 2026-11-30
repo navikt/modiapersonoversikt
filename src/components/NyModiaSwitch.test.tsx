@@ -26,10 +26,10 @@ beforeEach(() => {
     vi.clearAllMocks();
 });
 
-test.each([true, false])('deaktivert versjonsvalg beholder valgt Modia (%s)', async (nyModia) => {
+test('hindrer bytte tilbake til gamle Modia når flagget er på', async () => {
     mockToggles(true);
     const store = createStore();
-    store.set(nyModiaAtom, nyModia);
+    store.set(nyModiaAtom, true);
     const ref = createRef<HTMLDivElement>();
     const user = userEvent.setup();
     render(
@@ -40,26 +40,73 @@ test.each([true, false])('deaktivert versjonsvalg beholder valgt Modia (%s)', as
 
     const bryter = screen.getByRole('checkbox', { name: 'Ny Modia' });
     expect(bryter).toBeDisabled();
-    expect(bryter).toHaveProperty('checked', nyModia);
+    expect(bryter).toBeChecked();
     await user.click(bryter);
     act(() => ref.current?.focus());
     expect(screen.getByRole('menuitem', { name: 'Ny Modia' })).toHaveFocus();
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Gamle Modia er faset ut.');
     await user.keyboard('{Enter} ');
 
-    expect(store.get(nyModiaAtom)).toBe(nyModia);
+    expect(store.get(nyModiaAtom)).toBe(true);
     expect(trackToggleNyModia).not.toHaveBeenCalled();
 });
 
 test('viser utfasingsteksten ved hover på deaktivert versjonsvalg', async () => {
     mockToggles(true);
-    render(<NyModiaSwitch />);
+    const store = createStore();
+    store.set(nyModiaAtom, true);
+    render(
+        <Provider store={store}>
+            <NyModiaSwitch />
+        </Provider>
+    );
     const user = userEvent.setup();
 
     await user.hover(screen.getByRole('menuitem', { name: 'Ny Modia' }));
 
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Gamle Modia er faset ut.');
 });
+
+test.each(['klikk', 'tastatur'])(
+    'tillater bytte fra gamle til nye Modia med %s når flagget er på',
+    async (handling) => {
+        mockToggles(true);
+        const store = createStore();
+        store.set(nyModiaAtom, false);
+        const user = userEvent.setup();
+        render(
+            <Provider store={store}>
+                <NyModiaSwitch />
+            </Provider>
+        );
+
+        const bryter = screen.getByRole('checkbox', { name: 'Ny Modia' });
+        expect(bryter).toBeEnabled();
+        expect(bryter).not.toBeChecked();
+        await user.hover(screen.getByRole('menuitem', { name: 'Ny Modia' }));
+        expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+
+        if (handling === 'klikk') {
+            await user.click(bryter);
+        } else {
+            await user.tab();
+            await user.keyboard(' ');
+        }
+
+        await waitFor(() => expect(store.get(nyModiaAtom)).toBe(true));
+        const deaktivertBryter = screen.getByRole('checkbox', { name: 'Ny Modia' });
+        expect(deaktivertBryter).toBeChecked();
+        expect(deaktivertBryter).toBeDisabled();
+        expect(trackToggleNyModia).toHaveBeenCalledExactlyOnceWith(true);
+
+        await user.click(deaktivertBryter);
+        act(() => screen.getByRole('menuitem', { name: 'Ny Modia' }).focus());
+        await user.keyboard('{Enter} ');
+
+        expect(store.get(nyModiaAtom)).toBe(true);
+        expect(trackToggleNyModia).toHaveBeenCalledExactlyOnceWith(true);
+    }
+);
 
 test.each(['klikk', 'tastatur'])('bytter fortsatt versjon med %s når flagget er av', async (handling) => {
     mockToggles(false);
