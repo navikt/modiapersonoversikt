@@ -1,9 +1,8 @@
 import { renderHook } from '@testing-library/react';
-import { saksbehandlerTekst } from 'src/utils/meldinger-utils';
 import { statiskTraadMock } from '../../../../../mock/meldinger/statiskTraadMock';
 import { Meldingstype, type Saksbehandler, type Traad } from '../../../../../models/meldinger/meldinger';
 import { Temagruppe } from '../../../../../models/temagrupper';
-import { useSokEtterMeldinger } from '../utils/meldingerUtils';
+import { saksbehandlerTekst, useSokEtterMeldinger } from '../utils/meldingerUtils';
 
 function getMockSoketraad(
     fritekst: string,

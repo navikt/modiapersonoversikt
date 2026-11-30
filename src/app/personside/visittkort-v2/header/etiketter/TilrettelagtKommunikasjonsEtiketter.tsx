@@ -1,5 +1,5 @@
 import EtikettBase from 'nav-frontend-etiketter';
-import type { TilrettelagtKommunikasjon } from 'src/models/person/persondata';
+import type { TilrettelagtKommunikasjon } from './../../PersondataDomain';
 
 interface Props {
     tilrettelagtKommunikasjon: TilrettelagtKommunikasjon;

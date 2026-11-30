@@ -1,5 +1,5 @@
 import EtikettBase from 'nav-frontend-etiketter';
-import type { Sikkerhetstiltak } from 'src/models/person/persondata';
+import type { Sikkerhetstiltak } from '../../PersondataDomain';
 
 interface Props {
     sikkerhetstiltak: Sikkerhetstiltak[];

@@ -1,34 +1,27 @@
 import { Loader } from '@navikt/ds-react';
-import { useLocation, useNavigate, useSearch } from '@tanstack/react-router';
+import { useMatchRoute, useNavigate, useSearch } from '@tanstack/react-router';
 import { type PropsWithChildren, useEffect, useRef, useState } from 'react';
+import { INFOTABS } from 'src/app/personside/infotabs/InfoTabEnum';
+import { paths } from 'src/app/routes/routing';
 import type { OppgaveDto } from 'src/generated/modiapersonoversikt-api';
 import { useSetUserContext } from 'src/lib/clients/contextholder';
 import { useOppgave } from 'src/lib/clients/modiapersonoversikt-api';
-import { useSettAktivBruker } from 'src/lib/hooks/useSettAktivBruker';
 import { trackDyplenkeFraEksternKilde } from 'src/utils/analytics';
-import { loggEvent } from 'src/utils/logger/frontendLogger';
+import { useSettAktivBruker } from 'src/utils/customHooks';
+import { erGyldigishFnr } from 'src/utils/fnr-utils';
 
 function HandleLegacyUrls({ children }: PropsWithChildren) {
-    const { oppgaveId, sokFnrCode, henvendelseId, behandlingsId } = useSearch({ strict: false });
-    const harFnrIUrl = useLocation({
-        select: ({ searchStr }) => {
-            const params = new URLSearchParams(searchStr);
-            return params.has('sokFnr') || params.has('fnr');
-        }
-    });
+    const { oppgaveId, sokFnr, sokFnrCode, henvendelseId, behandlingsId } = useSearch({ strict: false });
 
+    const match = useMatchRoute();
+    const fnrMatch = match({ to: '/person/$fnr' });
+    const validFnr = fnrMatch && erGyldigishFnr(fnrMatch.fnr ?? '') ? fnrMatch.fnr : undefined;
     const settGjeldendeBruker = useSettAktivBruker();
     const navigate = useNavigate();
-    const [delayRender, setDelayRender] = useState(!!oppgaveId);
+    const [delayRender, setDelayRender] = useState(!!validFnr || !!oppgaveId);
     const { data: oppgaveData, isLoading } = useOppgave(oppgaveId);
     const hasHandled = useRef(false);
     const setUserContext = useSetUserContext();
-
-    useEffect(() => {
-        if (harFnrIUrl) {
-            loggEvent('IgnorertFnrIUrl', 'HandleLegacyUrls');
-        }
-    }, [harFnrIUrl]);
 
     useEffect(() => {
         if (oppgaveId && isLoading) return;
@@ -45,12 +38,11 @@ function HandleLegacyUrls({ children }: PropsWithChildren) {
                         const url = removeParamFromURL('sokFnrCode');
                         window.history.replaceState(null, '', url.toString());
                         handleLegacyUrls(res.aktivBruker, traadId, oppgaveId, oppgaveData);
-                        setDelayRender(false);
                     }
                 }
             );
         } else {
-            handleLegacyUrls(undefined, traadId, oppgaveId, oppgaveData);
+            handleLegacyUrls(sokFnr ?? validFnr, traadId, oppgaveId, oppgaveData);
             setDelayRender(false);
         }
     }, [isLoading, oppgaveData]);
@@ -73,8 +65,7 @@ function HandleLegacyUrls({ children }: PropsWithChildren) {
             setUserContext.mutate(
                 { fnr: oppgaveData.fnr, verdiType: 'FNR' },
                 {
-                    onSuccess: (res) => {
-                        settGjeldendeBruker(res.aktivBruker, false);
+                    onSuccess: () => {
                         navigerTilTraadOgApneSvar(oppgaveData.traadId);
                     }
                 }
@@ -82,15 +73,19 @@ function HandleLegacyUrls({ children }: PropsWithChildren) {
         } else if (fnr) {
             trackDyplenkeFraEksternKilde('kun fnr');
             settGjeldendeBruker(fnr, false);
-            navigerTilTraadOgApneSvar();
+            navigate({
+                to: `${paths.personUri}/${INFOTABS.MELDINGER.path}`,
+                replace: true
+            });
         }
     };
 
     const navigerTilTraadOgApneSvar = (traadId?: string | null) => {
+        const linkTilValgtHenvendelse = `${paths.personUri}/${INFOTABS.MELDINGER.path}` as const;
         const newQuery = { traadId: traadId ?? undefined };
 
         navigate({
-            to: '/new/person/meldinger',
+            to: linkTilValgtHenvendelse,
             search: newQuery,
             replace: true
         });

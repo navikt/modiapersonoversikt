@@ -5,7 +5,7 @@ import oppgaveBehandlerResource from '../rest/resources/oppgaveBehandlerResource
 import saksbehandlersEnheter from '../rest/resources/saksbehandlersEnheterResource';
 import { useInitializeLogger } from '../utils/logger/frontendLogger';
 
-function HentGlobaleVerdier() {
+function FetchSessionInfoOgLeggIRedux() {
     useInitializeLogger();
 
     innloggetSaksbehandler.usePrefetch();
@@ -17,4 +17,4 @@ function HentGlobaleVerdier() {
     return null;
 }
 
-export default HentGlobaleVerdier;
+export default FetchSessionInfoOgLeggIRedux;

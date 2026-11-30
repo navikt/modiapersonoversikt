@@ -1,5 +1,5 @@
 import EtikettBase from 'nav-frontend-etiketter';
-import type { Person } from 'src/models/person/persondata';
+import type { Person } from '../../PersondataDomain';
 
 interface Props {
     fullmektige: Person['fullmektige'];

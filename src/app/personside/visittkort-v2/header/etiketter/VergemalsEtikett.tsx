@@ -1,5 +1,5 @@
 import EtikettBase from 'nav-frontend-etiketter';
-import type { Verge } from 'src/models/person/persondata';
+import type { Verge } from '../../PersondataDomain';
 
 interface Props {
     vergemal: Verge[];

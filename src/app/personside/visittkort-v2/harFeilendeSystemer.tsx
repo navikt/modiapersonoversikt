@@ -1,4 +1,4 @@
-import type { InformasjonElement } from 'src/models/person/persondata';
+import type { InformasjonElement } from './PersondataDomain';
 
 export function harFeilendeSystemer(feilendeSystemer: Array<InformasjonElement>, system: InformasjonElement): boolean {
     return feilendeSystemer.includes(system);

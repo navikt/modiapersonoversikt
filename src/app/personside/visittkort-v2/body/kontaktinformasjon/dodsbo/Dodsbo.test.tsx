@@ -1,6 +1,6 @@
 import { act } from '@testing-library/react';
 import { aremark } from '../../../../../../mock/persondata/aremark';
-import { renderWithProviders } from '../../../../../../test/LegacyTestprovider';
+import { renderWithProviders } from '../../../../../../test/Testprovider';
 import KontaktinformasjonDodsbo from './Dodsbo';
 
 test('viser dodsbo', async () => {

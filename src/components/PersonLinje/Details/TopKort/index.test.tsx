@@ -18,7 +18,7 @@ vi.mock('src/lib/clients/modiapersonoversikt-api', () => ({
     usePersonData: () => ({ data: { person, feilendeSystemer } })
 }));
 
-vi.mock('src/lib/hooks/useUrlNyPersonforvalter', () => ({
+vi.mock('src/app/brukerprofil/useUrlNyPersonforvalter', () => ({
     default: () => 'https://pdl-web.test.nav.no/?aktoerId=123'
 }));
 

@@ -1,6 +1,6 @@
 import { act, screen } from '@testing-library/react';
 import { statiskTraadMock } from '../../../../../mock/meldinger/statiskTraadMock';
-import { renderWithProviders } from '../../../../../test/LegacyTestprovider';
+import { renderWithProviders } from '../../../../../test/Testprovider';
 import { setupReactQueryMocks } from '../../../../../test/testStore';
 import TraadVisningWrapper from './TraadVisningWrapper';
 

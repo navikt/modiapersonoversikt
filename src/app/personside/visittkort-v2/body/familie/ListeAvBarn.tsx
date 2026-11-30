@@ -1,7 +1,6 @@
-import { type ForelderBarnRelasjon, Kjonn } from 'src/models/person/persondata';
-import { harDiskresjonskode } from 'src/utils/persondata-utils';
 import { capitalizeName } from '../../../../../utils/string-utils';
-import { hentBarnUnder22 } from '../../visittkort-utils';
+import { type ForelderBarnRelasjon, Kjonn } from '../../PersondataDomain';
+import { harDiskresjonskode, hentBarnUnder22 } from '../../visittkort-utils';
 import ForelderBarnRelasjonVisning from './ForelderBarnRelasjon';
 
 interface Props {

@@ -1,5 +1,5 @@
 import EtikettBase from 'nav-frontend-etiketter';
-import { EgenAnsatt } from 'src/models/person/persondata';
+import { EgenAnsatt } from '../../PersondataDomain';
 
 interface Props {
     erEgenansatt: EgenAnsatt;

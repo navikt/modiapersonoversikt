@@ -10,8 +10,8 @@ import {
     PersonStatus,
     SivilstandType,
     Skifteform
-} from 'src/models/person/persondata';
-import { harDiskresjonskode } from 'src/utils/persondata-utils';
+} from '../../app/personside/visittkort-v2/PersondataDomain';
+import { harDiskresjonskode } from '../../app/personside/visittkort-v2/visittkort-utils';
 import { FullmaktEndringHendelse, FullmaktEndringKilde, OppholdType } from '../../generated/modiapersonoversikt-api';
 import { representasjonsoppdragMock } from './representasjonsoppdrag';
 

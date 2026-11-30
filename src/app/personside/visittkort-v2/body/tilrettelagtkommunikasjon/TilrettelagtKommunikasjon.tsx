@@ -1,9 +1,10 @@
 import { Normaltekst } from 'nav-frontend-typografi';
+
+import UtropstegnIkon from '../../../../../svg/Utropstegn';
 import type {
     KodeBeskrivelse,
     TilrettelagtKommunikasjon as TilrettelagtKommunikasjonInterface
-} from 'src/models/person/persondata';
-import UtropstegnIkon from '../../../../../svg/Utropstegn';
+} from '../../PersondataDomain';
 import VisittkortElement from '../VisittkortElement';
 import { VisittkortGruppe } from '../VisittkortStyles';
 

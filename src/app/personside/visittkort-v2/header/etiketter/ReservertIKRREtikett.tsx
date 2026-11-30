@@ -1,5 +1,5 @@
 import EtikettBase from 'nav-frontend-etiketter';
-import type { KontaktInformasjon } from 'src/models/person/persondata';
+import type { KontaktInformasjon } from '../../PersondataDomain';
 
 interface Props {
     kontaktInformasjon: KontaktInformasjon | null;

@@ -1,4 +1,4 @@
-import { saksbehandlerTekst } from 'src/utils/meldinger-utils';
+import { saksbehandlerTekst } from '../../app/personside/infotabs/meldinger/utils/meldingerUtils';
 import { LestStatus, Meldingstype, type Traad, TraadType } from '../../models/meldinger/meldinger';
 import { Temagruppe } from '../../models/temagrupper';
 

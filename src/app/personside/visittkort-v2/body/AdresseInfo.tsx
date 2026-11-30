@@ -1,5 +1,5 @@
 import { Normaltekst } from 'nav-frontend-typografi';
-import type { Adresse } from 'src/models/person/persondata';
+import type { Adresse } from '../PersondataDomain';
 
 function Adresseinfo({ adresse }: { adresse: Adresse }) {
     const coAdresse = adresse.coAdresse ? <Normaltekst>{adresse.coAdresse}</Normaltekst> : null;

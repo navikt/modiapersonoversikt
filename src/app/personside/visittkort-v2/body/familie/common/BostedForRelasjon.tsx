@@ -1,4 +1,4 @@
-import type { ForelderBarnRelasjon } from 'src/models/person/persondata';
+import type { ForelderBarnRelasjon } from '../../../PersondataDomain';
 import { erDod } from '../../../visittkort-utils';
 
 interface Props {

@@ -1,9 +1,4 @@
-import {
-    Kjonn,
-    type Person,
-    type Sivilstand as SivilstandInterface,
-    SivilstandType
-} from 'src/models/person/persondata';
+import { Kjonn, type Person, type Sivilstand as SivilstandInterface, SivilstandType } from '../../PersondataDomain';
 
 interface Props {
     person: Person;
