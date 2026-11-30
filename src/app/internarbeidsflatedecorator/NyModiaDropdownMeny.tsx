@@ -7,7 +7,7 @@ import { NyModiaSwitch } from 'src/components/NyModiaSwitch';
 
 export const NyModiaDropdownMeny = () => {
     const opneIntroduksjonsModal = useSetAtom(openIntroduksjonsModalAtom);
-    const ref = useRef<HTMLInputElement | null>(null);
+    const ref = useRef<HTMLDivElement | null>(null);
     const [openedWithKeyboard, setOpenedWithKeyboard] = useState(false);
 
     const onOpenChange = (open: boolean): void => {
