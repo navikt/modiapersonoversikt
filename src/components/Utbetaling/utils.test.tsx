@@ -5,11 +5,12 @@ import type { ReactNode } from 'react';
 import { PeriodType } from 'src/components/DateFilters/types';
 import type { Utbetaling, Ytelse } from 'src/generated/modiapersonoversikt-api';
 import { useUtbetalinger } from 'src/lib/clients/modiapersonoversikt-api';
+import { getAapMockScenario } from 'src/mock/utbetalinger/aapUtbetalingerMock';
 import { utbetalingFilterAtom } from './Filter';
 import {
     getAlleYtelseTyper,
     getYtelseTema,
-    oppsummerYtelserPerType,
+    oppsummerUtbetalteYtelser,
     summertBruttobelopFraUtbetalinger,
     summertNettobelopFraUtbetalinger,
     summertSkattBelopFraUtbetalinger,
@@ -78,7 +79,7 @@ it('viser samme temanavn i oversikten og betalingslisten', () => {
     ];
 
     expect(getAlleYtelseTyper(betalinger)).toEqual(['Mangler tema', 'Sykepenger']);
-    expect(oppsummerYtelserPerType(betalinger).map((rad) => rad.type)).toEqual(getAlleYtelseTyper(betalinger));
+    expect(oppsummerUtbetalteYtelser(betalinger).map((rad) => rad.type)).toEqual(getAlleYtelseTyper(betalinger));
 });
 
 it('summerer beløp per ytelsestype og inkluderer ytelser uten type', () => {
@@ -99,30 +100,30 @@ it('summerer beløp per ytelsestype og inkluderer ytelser uten type', () => {
         }
     ];
 
-    expect(oppsummerYtelserPerType(betalinger)).toEqual([
-        {
-            type: 'Sykepenger',
-            brutto: 3000,
-            skatt: -600,
-            trekk: -150,
-            netto: 2250,
-            periode: { fra: '2025-12-01', til: '2026-05-31' }
-        },
+    expect(oppsummerUtbetalteYtelser(betalinger)).toMatchObject([
         {
             type: 'Dagpenger',
+            aar: 2026,
             brutto: 500,
-            skatt: -50,
-            trekk: 0,
+            trekk: -50,
             netto: 450,
             periode: { fra: '2026-02-01', til: '2026-04-30' }
         },
         {
             type: 'Mangler tema',
+            aar: null,
             brutto: 300,
-            skatt: -30,
-            trekk: 0,
+            trekk: -30,
             netto: 270,
             periode: null
+        },
+        {
+            type: 'Sykepenger',
+            aar: 2026,
+            brutto: 3000,
+            trekk: -750,
+            netto: 2250,
+            periode: { fra: '2025-12-01', til: '2026-05-31' }
         }
     ]);
 });
@@ -140,20 +141,48 @@ it('samler manglende og tomme typer slik at radene stemmer med hovedsummene', ()
             ]
         }
     ];
-    const rader = oppsummerYtelserPerType(betalinger);
+    const rader = oppsummerUtbetalteYtelser(betalinger);
 
-    expect(rader.find((rad) => rad.type === 'Mangler tema')).toEqual({
+    expect(rader.find((rad) => rad.type === 'Mangler tema')).toMatchObject({
         type: 'Mangler tema',
         brutto: 650,
-        skatt: -65,
-        trekk: -15,
+        trekk: -80,
         netto: 570,
         periode: null
     });
     expect(rader.reduce((sum, rad) => sum + rad.brutto, 0)).toBe(summertBruttobelopFraUtbetalinger(betalinger));
-    expect(rader.reduce((sum, rad) => sum + rad.skatt, 0)).toBe(summertSkattBelopFraUtbetalinger(betalinger));
-    expect(rader.reduce((sum, rad) => sum + rad.trekk, 0)).toBe(summertTrekkBelopFraUtbetalinger(betalinger));
+    expect(rader.reduce((sum, rad) => sum + rad.trekk, 0)).toBe(
+        summertTrekkBelopFraUtbetalinger(betalinger) + summertSkattBelopFraUtbetalinger(betalinger)
+    );
     expect(rader.reduce((sum, rad) => sum + rad.netto, 0)).toBe(summertNettobelopFraUtbetalinger(betalinger));
+});
+
+it('summerer komponenttyper på tvers av AAP-utbetalingene uten å endre dataene', () => {
+    const { utbetalinger } = getAapMockScenario('2026-09-28');
+    const ekstraYtelse = {
+        ...utbetalinger[0].ytelser[0],
+        bilagsnummer: 'etterbetaling-aap',
+        type: ' Arbeidsavklaringspenger '
+    };
+    const betalinger = [
+        { ...utbetalinger[0], ytelser: [...utbetalinger[0].ytelser, ekstraYtelse] },
+        ...utbetalinger.slice(1)
+    ];
+    const original = structuredClone(betalinger);
+
+    const [rad] = oppsummerUtbetalteYtelser(betalinger);
+
+    expect(rad.komponenter).toHaveLength(16);
+    expect(rad.komponenter.slice(0, 2)).toEqual(
+        utbetalinger[0].ytelser[0].ytelseskomponentListe.map((komponent) => ({
+            type: komponent.ytelseskomponenttype,
+            belop: komponent.ytelseskomponentbelop * 2
+        }))
+    );
+    expect(rad.brutto).toBe(summertBruttobelopFraUtbetalinger(betalinger));
+    expect(rad.trekk).toBe(summertTrekkBelopFraUtbetalinger(betalinger) + summertSkattBelopFraUtbetalinger(betalinger));
+    expect(rad.netto).toBe(summertNettobelopFraUtbetalinger(betalinger));
+    expect(betalinger).toEqual(original);
 });
 
 it('filtrerer lenket periode på posteringsdato, også når vist dato er en annen', () => {

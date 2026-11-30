@@ -1,6 +1,7 @@
 import { fakerNB_NO as faker } from '@faker-js/faker';
 import dayjs from 'dayjs';
 import navfaker from 'nav-faker/dist/index';
+import { getAapMockScenario } from 'src/mock/utbetalinger/aapUtbetalingerMock';
 import { statiskArbeidsavklaringspengerMock } from 'src/mock/ytelse/statiskArbeidsavklaringspengerMock';
 import type {
     Arbeidsavklaringspenger,
@@ -17,6 +18,7 @@ export function getMockArbeidsavklaringspengerResponse(fnr: string): Arbeidsavkl
         }
         return [
             statiskArbeidsavklaringspengerMock,
+            ...getAapMockScenario().vedtak,
             {
                 ...statiskArbeidsavklaringspengerMock,
                 vedtakId: 'hjem-aktiv-aap',
