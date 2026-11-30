@@ -8,6 +8,9 @@ import Oppdateringslogg from './Oppdateringslogg';
 import useSisteLestOppdateringLogg from './useSisteLestOppdateringLogg';
 
 export const DecoratorButtonId = 'oppdateringslogg';
+// setTimeout støtter maks 2^31 - 1 millisekunder (ca. 24,9 dager). Større verdier kan utløse timeren med en gang.
+const MAX_TIMEOUT_DELAY = 2_147_483_647;
+
 export interface OppdateringsloggInnslag {
     id: number;
     tittel: string;
@@ -42,12 +45,38 @@ function useHoldUlestIndikatorOppdatert(
 }
 
 function OppdateringsloggContainer() {
-    const oppdateringslogg: OppdateringsloggInnslag[] = lagOppdateringsloggConfig().filter((innslag) => innslag.aktiv);
+    const now = Date.now();
+    const allInnslag = lagOppdateringsloggConfig();
+    const oppdateringslogg: OppdateringsloggInnslag[] = allInnslag.filter(
+        (innslag) => innslag.aktiv && innslag.dato.getTime() <= now
+    );
+    let nestePublisering: number | null = null;
+    for (const innslag of allInnslag) {
+        const publiseringstid = innslag.dato.getTime();
+        if (
+            innslag.aktiv &&
+            publiseringstid > now &&
+            (nestePublisering === null || publiseringstid < nestePublisering)
+        ) {
+            nestePublisering = publiseringstid;
+        }
+    }
 
     const [apen, settApen] = useState(false);
     const [openKey, settOpenKey] = useState(0);
+    const [timerOppdatering, settTimerOppdatering] = useState(0);
     const [sistLesteId, settSistLesteId] = useSisteLestOppdateringLogg();
     const element = useWaitForElement(`#${DecoratorButtonId}`);
+
+    useEffect(() => {
+        if (nestePublisering === null) return;
+
+        // Timeren utløser en ny render som oppdaterer innslag og ulestvarsel uten å laste siden på nytt.
+        // Er publiseringen mer enn 24,9 dager unna, beregner vi gjenværende ventetid når timeren utløses.
+        const forsinkelse = Math.min(Math.max(0, nestePublisering - Date.now()), MAX_TIMEOUT_DELAY);
+        const timeoutId = window.setTimeout(() => settTimerOppdatering(timerOppdatering + 1), forsinkelse);
+        return () => window.clearTimeout(timeoutId);
+    }, [nestePublisering, timerOppdatering]);
 
     const aapne = useCallback(() => {
         const nyesteId = Math.max(-1, ...oppdateringslogg.map((innslag) => innslag.id));

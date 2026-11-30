@@ -34,6 +34,7 @@ import NyModia from './img/nyModia.png';
 import NyttDokumentFilter from './img/nyttdokumentfilter.png';
 import OppdateringsloggKnappBilde from './img/oppdateringslogg-knapp.jpg';
 import NyHjemSide from './img/oppdateringslogg-ny-hjemside.png';
+import UtfasingGamleModia from './img/oppdateringslogg-utfasing-gamle-modia.png';
 import OppgaveDestinasjon from './img/oppgave-destinasjon.png';
 import OppslagPaaInaktivIdent from './img/oppslag-paa-inaktiv-ident.png';
 import Revarsling from './img/revarsling.png';
@@ -900,6 +901,22 @@ export function lagOppdateringsloggConfig(): OppdateringsloggInnslag[] {
                 </>
             ),
             src: NyHjemSide
+        },
+        {
+            id: 52,
+            tittel: 'Gamle Modia personoversikt er nå faset ut',
+            dato: new Date('2026-12-01T00:00:00+01:00'),
+            aktiv: true,
+            ingress: (
+                <BodyShort>
+                    Gamle Modia personoversikt er faset ut. Alle bruker nå den nye løsningen, og det er ikke lenger
+                    mulig å bytte tilbake til den gamle.
+                </BodyShort>
+            ),
+            beskrivelse: (
+                <BodyShort>Hvis du opplever problemer, kan du kontakte oss ved å opprette en sak i Porten.</BodyShort>
+            ),
+            src: UtfasingGamleModia
         }
     ];
 }
