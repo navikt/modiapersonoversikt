@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NyModiaDropdownMeny } from 'src/components/Decorator/NyModiaDropdownMeny';
 import { FeatureToggles } from 'src/components/featureToggle/toggleIDs';
+import useDeaktiverGammelModia from 'src/components/featureToggle/useDeaktiverGammelModia';
 import useFeatureToggle from 'src/components/featureToggle/useFeatureToggle';
 
 export function NyModiaPortal() {
     const [container, setContainer] = useState<Element | null>(null);
     const containerRef = useRef<Element | null>(null);
     const { isOn } = useFeatureToggle(FeatureToggles.NyModiaKnapp);
+    const deaktivering = useDeaktiverGammelModia();
+    const visMeny = isOn || (deaktivering.status !== 'pending' && deaktivering.isOn);
 
     useEffect(() => {
         // Som web-component så har dekoratøren et isolert DOM subtree (shadow DOM).
@@ -34,6 +37,6 @@ export function NyModiaPortal() {
         return () => observer.disconnect();
     }, []);
 
-    if (!container || !isOn) return null;
+    if (!container || !visMeny) return null;
     return createPortal(<NyModiaDropdownMeny />, container);
 }
