@@ -4,10 +4,11 @@ import { vi } from 'vitest';
 import HandleLegacyUrls from './HandleLegacyUrls';
 import { loggEvent } from './logger/frontendLogger';
 
-const { search, location, navigate, settAktivBruker, mutate, oppgave } = vi.hoisted(() => ({
+const { search, location, navigate, matchRoute, settAktivBruker, mutate, oppgave } = vi.hoisted(() => ({
     search: { current: {} as Record<string, string> },
     location: { searchStr: undefined as string | undefined },
     navigate: vi.fn(),
+    matchRoute: vi.fn((): false | { fnr: string } => false),
     settAktivBruker: vi.fn(),
     mutate: vi.fn(),
     oppgave: { data: undefined as OppgaveDto | undefined, isLoading: false }
@@ -16,6 +17,7 @@ const { search, location, navigate, settAktivBruker, mutate, oppgave } = vi.hois
 vi.mock('@tanstack/react-router', () => ({
     useSearch: () => search.current,
     useNavigate: () => navigate,
+    useMatchRoute: () => matchRoute,
     useLocation: ({ select }: { select: (location: { searchStr: string }) => boolean }) =>
         select({ searchStr: location.searchStr ?? new URLSearchParams(search.current).toString() })
 }));
@@ -34,6 +36,8 @@ vi.mock('src/utils/logger/frontendLogger', () => ({ loggEvent: vi.fn() }));
 beforeEach(() => {
     vi.clearAllMocks();
     mutate.mockReset();
+    matchRoute.mockReset();
+    matchRoute.mockReturnValue(false);
     search.current = {};
     location.searchStr = undefined;
     oppgave.data = undefined;
@@ -42,15 +46,24 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-it.each(['sokFnr', 'fnr'])('logger rått fødselsnummer i %s uten persondata eller endret kontekst', (parameter) => {
+it.each(['sokFnr', 'fnr'])('logger hendelsen for %s uten persondata', (parameter) => {
     search.current = { [parameter]: '00000000000' };
     render(<HandleLegacyUrls>Innhold</HandleLegacyUrls>);
 
     expect(loggEvent).toHaveBeenCalledExactlyOnceWith('IgnorertFnrIUrl', 'HandleLegacyUrls');
     expect(screen.getByText('Innhold')).toBeInTheDocument();
-    expect(settAktivBruker).not.toHaveBeenCalled();
+    if (parameter === 'sokFnr') {
+        expect(settAktivBruker).toHaveBeenCalledExactlyOnceWith('00000000000', false);
+        expect(navigate).toHaveBeenCalledExactlyOnceWith({
+            to: '/new/person/meldinger',
+            search: { traadId: undefined },
+            replace: true
+        });
+    } else {
+        expect(settAktivBruker).not.toHaveBeenCalled();
+        expect(navigate).not.toHaveBeenCalled();
+    }
     expect(mutate).not.toHaveBeenCalled();
-    expect(navigate).not.toHaveBeenCalled();
 });
 
 it('logger ikke inngangslenker uten rått fødselsnummer', () => {
@@ -79,7 +92,7 @@ it('logger én gang per inngangslenke også mens oppgaven lastes', () => {
     view.rerender(<HandleLegacyUrls>Innhold</HandleLegacyUrls>);
     expect(loggEvent).toHaveBeenCalledTimes(1);
     expect(mutate).not.toHaveBeenCalled();
-    expect(settAktivBruker).not.toHaveBeenCalled();
+    expect(settAktivBruker).toHaveBeenCalledExactlyOnceWith('00000000000', false);
 
     search.current = {};
     view.rerender(<HandleLegacyUrls>Innhold</HandleLegacyUrls>);
@@ -88,7 +101,7 @@ it('logger én gang per inngangslenke også mens oppgaven lastes', () => {
     expect(loggEvent).toHaveBeenCalledTimes(2);
 });
 
-it('bevarer trådvalg uten å bruke fødselsnummeret fra query', () => {
+it('bevarer person og tråd fra inngangslenken', () => {
     search.current = { sokFnr: '00000000000', henvendelseId: 'dialog-1' };
     render(<HandleLegacyUrls>Innhold</HandleLegacyUrls>);
 
@@ -97,8 +110,28 @@ it('bevarer trådvalg uten å bruke fødselsnummeret fra query', () => {
         search: { traadId: 'dialog-1' },
         replace: true
     });
-    expect(settAktivBruker).not.toHaveBeenCalled();
+    expect(settAktivBruker).toHaveBeenCalledExactlyOnceWith('00000000000', false);
     expect(mutate).not.toHaveBeenCalled();
+});
+
+it('bevarer personvalg fra fødselsnummer i rutestien', () => {
+    matchRoute.mockReturnValue({ fnr: '00000000000' });
+    render(<HandleLegacyUrls>Innhold</HandleLegacyUrls>);
+
+    expect(settAktivBruker).toHaveBeenCalledExactlyOnceWith('00000000000', false);
+    expect(navigate).toHaveBeenCalledExactlyOnceWith({
+        to: '/new/person/meldinger',
+        search: { traadId: undefined },
+        replace: true
+    });
+});
+
+it('bruker ikke en ugyldig personident fra rutestien', () => {
+    matchRoute.mockReturnValue({ fnr: 'ugyldig' });
+    render(<HandleLegacyUrls>Innhold</HandleLegacyUrls>);
+
+    expect(settAktivBruker).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
 });
 
 it('bevarer personvalg via kode som løses opp av backend', async () => {
