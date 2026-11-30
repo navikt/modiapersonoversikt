@@ -7,6 +7,8 @@ export function mockFeatureToggle(toggleId: FeatureToggles): FeatureToggleRespon
             return true;
         case FeatureToggles.NyModiaKnapp:
             return true;
+        case FeatureToggles.DeaktiverGammelModia:
+            return false;
         case FeatureToggles.InfotrygdSykepenger:
             return true;
         case FeatureToggles.NyOversiktDesign:
