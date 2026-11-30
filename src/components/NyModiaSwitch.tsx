@@ -8,8 +8,9 @@ import useFeatureToggle from './featureToggle/useFeatureToggle';
 
 export const NyModiaSwitch = forwardRef<HTMLDivElement>((_props, ref) => {
     const { isOn } = useFeatureToggle(FeatureToggles.NyModiaKnapp);
-    const { isOn: gammelModiaDeaktivert } = useFeatureToggle(FeatureToggles.DeaktiverGammelModia);
+    const { isOn: deaktiverGammelModia } = useFeatureToggle(FeatureToggles.DeaktiverGammelModia);
     const [nyModia, setNyModia] = useAtom(nyModiaAtom);
+    const gammelModiaDeaktivert = deaktiverGammelModia && nyModia;
 
     const [isChecked, setIsChecked] = useState(nyModia);
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
