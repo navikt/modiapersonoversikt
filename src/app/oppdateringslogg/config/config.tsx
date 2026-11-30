@@ -34,6 +34,7 @@ import NyModia from './img/nyModia.png';
 import NyttDokumentFilter from './img/nyttdokumentfilter.png';
 import OppdateringsloggKnappBilde from './img/oppdateringslogg-knapp.jpg';
 import NyHjemSide from './img/oppdateringslogg-ny-hjemside.png';
+import UtfasingGamleModia from './img/oppdateringslogg-utfasing-gamle-modia.png';
 import OppgaveDestinasjon from './img/oppgave-destinasjon.png';
 import OppslagPaaInaktivIdent from './img/oppslag-paa-inaktiv-ident.png';
 import Revarsling from './img/revarsling.png';
@@ -914,9 +915,8 @@ export function lagOppdateringsloggConfig(): OppdateringsloggInnslag[] {
             ),
             beskrivelse: (
                 <BodyShort>Hvis du opplever problemer, kan du kontakte oss ved å opprette en sak i Porten.</BodyShort>
-            )
-            // Importer et eventuelt bilde fra ./img/ og bruk det her.
-            // src: EksempelBilde
+            ),
+            src: UtfasingGamleModia
         }
     ];
 }
