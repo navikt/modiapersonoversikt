@@ -7,10 +7,16 @@ import { PeriodType } from 'src/components/DateFilters/types';
 import { type UtbetalingFilter, utbetalingFilterAtom } from 'src/components/Utbetaling/Filter';
 import { errorPlaceholder, type QueryResult, responseErrorMessage } from 'src/components/ytelser/utils';
 import { useUtbetalinger } from 'src/lib/clients/modiapersonoversikt-api';
-import type { Utbetaling, UtbetalingerResponseDto, Ytelse } from 'src/lib/types/modiapersonoversikt-api';
+import type {
+    Utbetaling,
+    UtbetalingerResponseDto,
+    Ytelse,
+    YtelseKomponent
+} from 'src/lib/types/modiapersonoversikt-api';
 import type { Periode } from 'src/models/tid';
 import { datoSynkende, datoVerbose, formatterDato } from 'src/utils/date-utils';
 import { type Group, groupBy } from 'src/utils/groupArray';
+import { sorterAlfabetisk } from 'src/utils/string-utils';
 
 const filterUtbetalinger = (utbetalinger: Utbetaling[], filters: UtbetalingFilter): Utbetaling[] => {
     const { ytelseTyper, dateRange } = filters;
@@ -87,37 +93,59 @@ const reduceUtbetlingerTilYtelser = (utbetalinger: Utbetaling[]): Ytelse[] => {
 
 export interface YtelseOppsummering {
     type: string;
+    aar: number | null;
     brutto: number;
-    skatt: number;
     trekk: number;
     netto: number;
     periode: Periode | null;
+    komponenter: { type: string; belop: number }[];
 }
 
 export const getYtelseTema = (ytelse: Pick<Ytelse, 'type'>): string => ytelse.type?.trim() || 'Mangler tema';
 
-export const oppsummerYtelserPerType = (utbetalinger: Utbetaling[]): YtelseOppsummering[] => {
-    const ytelser = reduceUtbetlingerTilYtelser(utbetalinger);
-    const grupper: Group<Ytelse> = Object.create(null);
-    const ytelserGruppertPaaType = ytelser.reduce<Group<Ytelse>>(groupBy<Ytelse>(getYtelseTema), grupper);
+export const erUtbetalt = (utbetaling: Utbetaling): boolean => utbetaling.status.toLowerCase() === 'utbetalt';
 
-    return Object.entries(ytelserGruppertPaaType).map(([type, ytelser]) => {
-        const oppsummering = ytelser.reduce(
-            (sum, ytelse) => ({
-                type,
-                brutto: sum.brutto + ytelse.ytelseskomponentersum,
-                skatt: sum.skatt + ytelse.skattsum,
-                trekk: sum.trekk + ytelse.trekksum,
-                netto: sum.netto + ytelse.nettobelop
-            }),
-            { type, brutto: 0, skatt: 0, trekk: 0, netto: 0 }
-        );
-        const ytelserMedPeriode = ytelser.filter((ytelse) => ytelse.periode);
-        return {
-            ...oppsummering,
-            periode: ytelserMedPeriode.length > 0 ? getPeriodeFromYtelser(ytelserMedPeriode) : null
-        };
-    });
+const getYtelseAar = (ytelse: Ytelse): number | null => {
+    const slutt = ytelse.periode?.slutt;
+    return slutt && dayjs(slutt).isValid() ? dayjs(slutt).year() : null;
+};
+
+export const oppsummerUtbetalteYtelser = (utbetalinger: Utbetaling[]): YtelseOppsummering[] => {
+    const ytelser = reduceUtbetlingerTilYtelser(utbetalinger.filter(erUtbetalt));
+    const grupper: Group<Ytelse> = Object.create(null);
+    const ytelserGruppert = ytelser.reduce<Group<Ytelse>>(
+        groupBy<Ytelse>((ytelse) => `${getYtelseTema(ytelse)} ${getYtelseAar(ytelse) ?? 'Ukjent år'}`),
+        grupper
+    );
+
+    return Object.entries(ytelserGruppert)
+        .sort(([a], [b]) => sorterAlfabetisk(a, b))
+        .map(([, ytelser]) => {
+            const komponenter = ytelser.flatMap((ytelse) => {
+                if (!Array.isArray(ytelse.ytelseskomponentListe)) {
+                    throw new Error('Ytelse mangler ytelseskomponenter');
+                }
+                return ytelse.ytelseskomponentListe;
+            });
+            const komponentGrupper: Group<YtelseKomponent> = Object.create(null);
+            const komponenterGruppert = komponenter.reduce<Group<YtelseKomponent>>(
+                groupBy<YtelseKomponent>((komponent) => komponent.ytelseskomponenttype),
+                komponentGrupper
+            );
+            const ytelserMedPeriode = ytelser.filter((ytelse) => ytelse.periode);
+            return {
+                type: getYtelseTema(ytelser[0]),
+                aar: getYtelseAar(ytelser[0]),
+                brutto: getBruttoSumYtelser(ytelser),
+                trekk: getTrekkOgSkattSumYtelser(ytelser),
+                netto: getNettoSumYtelser(ytelser),
+                periode: ytelserMedPeriode.length > 0 ? getPeriodeFromYtelser(ytelserMedPeriode) : null,
+                komponenter: Object.entries(komponenterGruppert).map(([type, komponenter]) => ({
+                    type,
+                    belop: komponenter.reduce((sum, komponent) => sum + komponent.ytelseskomponentbelop, 0)
+                }))
+            };
+        });
 };
 
 export const formaterNOK = (belop: number): string => {

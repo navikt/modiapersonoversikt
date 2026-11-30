@@ -15,6 +15,8 @@ import type {
 import { backendDatoformat } from '../../utils/date-utils';
 import { aremark } from '../persondata/aremark';
 import { fyllRandomListe, vektetSjanse } from '../utils/mock-utils';
+import { getAapMockScenario } from './aapUtbetalingerMock';
+import { getDagpengerMockUtbetalinger } from './dagpengerUtbetalingerMock';
 import { statiskMockUtbetalingRespons } from './statiskMockUtbetalingRespons';
 
 export function getMockUtbetalinger(fodselsnummer: string, startDato: string, sluttDato: string): UtbetalingerResponse {
@@ -50,11 +52,11 @@ function getHjemUtbetalinger(): Utbetaling[] {
         'Foreldrepenger',
         'Tiltakspenger'
     ];
-    return [5, -1, -4, -8, -12, -18, -25].map((dager, index) => {
+    const utbetalinger = [5, -1, -4, -8, -12, -18, -25].map((dager, index) => {
         const dato = dayjs().add(dager, 'day').format(backendDatoformat);
         const kommende = dager > 0;
         const ytelser = [
-            { ...getMockYtelse(), type: typer[index] },
+            ...(index === 2 || index === 3 ? [] : [{ ...getMockYtelse(), type: typer[index] }]),
             ...(kommende ? [{ ...getMockYtelse(), type: 'Foreldrepenger' }] : []),
             ...(index === 1 ? [{ ...getMockYtelse(), type: null }] : []),
             ...(index === 2 ? [{ ...getMockYtelse(), type: '   ' }] : [])
@@ -69,6 +71,11 @@ function getHjemUtbetalinger(): Utbetaling[] {
             ytelser
         };
     });
+    return [
+        ...utbetalinger.filter((betaling) => betaling.ytelser.length > 0),
+        ...getAapMockScenario().utbetalinger,
+        ...getDagpengerMockUtbetalinger()
+    ];
 }
 
 function getUtbetalinger(fodselsnummer: string) {

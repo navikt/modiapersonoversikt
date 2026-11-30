@@ -4,10 +4,11 @@ import Card from 'src/components/Card';
 import usePrinter from 'src/components/Print/usePrinter';
 import type { YtelseOppsummering } from 'src/components/Utbetaling/utils';
 import {
+    erUtbetalt,
     fargePaBelop,
     formaterNOK,
     getAlleYtelseTyper,
-    oppsummerYtelserPerType,
+    oppsummerUtbetalteYtelser,
     summertBruttobelopFraUtbetalinger,
     summertNettobelopFraUtbetalinger,
     summertSkattBelopFraUtbetalinger,
@@ -38,32 +39,50 @@ const YtelseOppsummeringTabell = ({ rader }: { rader: YtelseOppsummering[] }) =>
                         Brutto
                     </Table.HeaderCell>
                     <Table.HeaderCell scope="col" align="right">
-                        Skattetrekk
-                    </Table.HeaderCell>
-                    <Table.HeaderCell scope="col" align="right">
                         Trekk
                     </Table.HeaderCell>
                     <Table.HeaderCell scope="col" align="right">
-                        Totalt
+                        Utbetalt
                     </Table.HeaderCell>
                 </Table.Row>
             </Table.Header>
-            <Table.Body>
-                {rader.map((rad) => (
-                    <Table.Row key={rad.type}>
-                        <Table.HeaderCell scope="row">{rad.type}</Table.HeaderCell>
+            {rader.map((rad) => (
+                <Table.Body key={`${rad.type}-${rad.aar}`} aria-label={`${rad.type} ${rad.aar ?? 'Ukjent år'}`}>
+                    <Table.Row>
+                        <Table.HeaderCell scope="row">
+                            <BodyShort weight="semibold">
+                                {rad.type} {rad.aar ?? 'Ukjent år'}
+                            </BodyShort>
+                        </Table.HeaderCell>
                         <Table.DataCell>
                             {rad.periode
                                 ? `${formatterDato(rad.periode.fra)} - ${formatterDato(rad.periode.til)}`
                                 : 'Periode ikke tilgjengelig'}
                         </Table.DataCell>
                         <Table.DataCell align="right">{formaterNOK(rad.brutto)}</Table.DataCell>
-                        <Table.DataCell align="right">{formaterNOK(rad.skatt)}</Table.DataCell>
                         <Table.DataCell align="right">{formaterNOK(rad.trekk)}</Table.DataCell>
                         <Table.DataCell align="right">{formaterNOK(rad.netto)}</Table.DataCell>
                     </Table.Row>
-                ))}
-            </Table.Body>
+                    {rad.komponenter.map((komponent) => (
+                        <Table.Row key={komponent.type} shadeOnHover={false}>
+                            <Table.HeaderCell scope="row">
+                                <BodyShort size="small">{komponent.type}</BodyShort>
+                            </Table.HeaderCell>
+                            <Table.DataCell />
+                            <Table.DataCell align="right">{formaterNOK(komponent.belop)}</Table.DataCell>
+                            <Table.DataCell />
+                            <Table.DataCell />
+                        </Table.Row>
+                    ))}
+                    {rad.komponenter.length === 0 && (
+                        <Table.Row shadeOnHover={false}>
+                            <Table.DataCell colSpan={5}>
+                                <BodyShort size="small">Komponentdetaljer ikke tilgjengelig</BodyShort>
+                            </Table.DataCell>
+                        </Table.Row>
+                    )}
+                </Table.Body>
+            ))}
         </Table>
     </div>
 );
@@ -72,7 +91,11 @@ export const TotaltForPeriode = () => {
     const { data } = useFilterUtbetalinger();
     const printer = usePrinter();
     const PrinterWrapper = printer.printerWrapper;
-    const ytelserPerType = oppsummerYtelserPerType(data.utbetalinger);
+    const utbetalteUtbetalinger = data.utbetalinger.filter(erUtbetalt);
+    const ytelserPerType = oppsummerUtbetalteYtelser(data.utbetalinger);
+    const trekk =
+        summertTrekkBelopFraUtbetalinger(utbetalteUtbetalinger) +
+        summertSkattBelopFraUtbetalinger(utbetalteUtbetalinger);
     const periode = formaterPeriode({
         fra: data.periode?.startDato,
         til: data.periode?.sluttDato
@@ -103,48 +126,37 @@ export const TotaltForPeriode = () => {
                                 >
                                     <VStack gap="space-8">
                                         <BodyShort weight="semibold">Ytelser</BodyShort>
-                                        <BodyShort>{getAlleYtelseTyper(data.utbetalinger).join(', ')}</BodyShort>{' '}
+                                        <BodyShort>
+                                            {getAlleYtelseTyper(utbetalteUtbetalinger).join(', ')}
+                                        </BodyShort>{' '}
                                     </VStack>
                                     <HStack justify="space-between" flexGrow="1">
                                         <VStack gap="space-8">
                                             <BodyShort weight="semibold">Brutto</BodyShort>
                                             <BodyShort>
-                                                {formaterNOK(summertBruttobelopFraUtbetalinger(data.utbetalinger))}
-                                            </BodyShort>
-                                        </VStack>
-                                        <VStack gap="space-8">
-                                            <BodyShort weight="semibold">Skattetrekk</BodyShort>
-                                            <BodyShort
-                                                className={fargePaBelop(
-                                                    summertSkattBelopFraUtbetalinger(data.utbetalinger)
-                                                )}
-                                            >
-                                                {formaterNOK(summertSkattBelopFraUtbetalinger(data.utbetalinger))}
+                                                {formaterNOK(summertBruttobelopFraUtbetalinger(utbetalteUtbetalinger))}
                                             </BodyShort>
                                         </VStack>
                                         <VStack gap="space-8">
                                             <BodyShort weight="semibold">Trekk</BodyShort>
-                                            <BodyShort
-                                                className={fargePaBelop(
-                                                    summertTrekkBelopFraUtbetalinger(data.utbetalinger)
-                                                )}
-                                            >
-                                                {formaterNOK(summertTrekkBelopFraUtbetalinger(data.utbetalinger))}
-                                            </BodyShort>
+                                            <BodyShort className={fargePaBelop(trekk)}>{formaterNOK(trekk)}</BodyShort>
                                         </VStack>
                                         <VStack gap="space-8">
-                                            <BodyShort weight="semibold">Totalt</BodyShort>
+                                            <BodyShort weight="semibold">Utbetalt</BodyShort>
                                             <BodyShort
                                                 className={fargePaBelop(
-                                                    summertNettobelopFraUtbetalinger(data.utbetalinger)
+                                                    summertNettobelopFraUtbetalinger(utbetalteUtbetalinger)
                                                 )}
                                             >
-                                                {formaterNOK(summertNettobelopFraUtbetalinger(data.utbetalinger))}
+                                                {formaterNOK(summertNettobelopFraUtbetalinger(utbetalteUtbetalinger))}
                                             </BodyShort>
                                         </VStack>
                                     </HStack>
                                 </HStack>
                             </HStack>
+                            {utbetalteUtbetalinger.length === 0 && (
+                                <BodyShort size="small">Ingen utbetalte poster for valgt periode.</BodyShort>
+                            )}
                             {ytelserPerType.length > 0 && (
                                 <>
                                     <div className="print-hide">
