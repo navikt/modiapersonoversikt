@@ -13,7 +13,9 @@ import {
     trackGenereltUmamiEvent,
     trackingEvents
 } from 'src/utils/analytics';
+import { useOnMount } from 'src/utils/customHooks';
 import { getDomainFromHost, getEnvFromHost } from 'src/utils/environment';
+import { loggEvent } from 'src/utils/logger/frontendLogger';
 import { parseQueryString } from 'src/utils/url-utils';
 import config from '../../config';
 import bjelleIkon from '../../svg/bjelle.svg?raw';
@@ -27,6 +29,13 @@ export function useDecoratorConfig() {
 
     const isMountedEnhet = useRef(false);
     const isMountedBruker = useRef(false);
+
+    useOnMount(() => {
+        const { sokFnr } = parseQueryString<{ sokFnr?: string }>(window.location.search);
+        if (sokFnr) {
+            loggEvent('Oppslag', 'Puzzle');
+        }
+    });
 
     const handleSetEnhet = useCallback(
         (enhet: string, enhetValue?: Enhet) => {
@@ -87,9 +96,10 @@ function useConfigV3(
     settEnhet: (enhet: string, enhetValue?: Enhet) => void,
     onLinkClick?: (link: { text: string; url: string }) => void
 ): DecoratorPropsV3 {
-    const { userKey } = parseQueryString<{ userKey?: string }>(window.location.search);
+    const { sokFnr, userKey } = getFnrFraUrl();
     const fnr = useAtomValue(aktivBrukerAtom);
     const setContextLoaded = useSetAtom(aktivBrukerLastetAtom);
+    const onsketFnr = sokFnr ?? fnr;
     const environment = import.meta.env.PROD ? getEnvFromHost() : 'mock';
 
     const urlFormat = import.meta.env.PROD
@@ -103,7 +113,7 @@ function useConfigV3(
 
     return {
         appName: 'Modia personoversikt',
-        fnr: fnr ?? undefined,
+        fnr: onsketFnr ?? undefined,
         userKey: userKey ?? fnr ?? undefined,
         onFnrChanged: (fnr) => {
             if (fnr && fnr.length > 0) {
@@ -135,6 +145,16 @@ function useConfigV3(
         showSearchArea: true,
         fetchActiveUserOnMount: true,
         fetchActiveEnhetOnMount: true
+    };
+}
+
+function getFnrFraUrl() {
+    const location = window.location;
+    const queryParams = parseQueryString<{ sokFnr?: string; userKey?: string }>(location.search);
+
+    return {
+        sokFnr: queryParams.sokFnr ?? null,
+        userKey: queryParams.userKey ?? null
     };
 }
 
