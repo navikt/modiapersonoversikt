@@ -4,7 +4,7 @@ import { getAapMockScenario } from '../../../../../mock/utbetalinger/aapUtbetali
 import { statiskMockUtbetaling } from '../../../../../mock/utbetalinger/statiskMockUtbetaling';
 import type { Utbetaling, UtbetalingerPeriode } from '../../../../../models/utbetalinger';
 import { formatterDato } from '../../../../../utils/date-utils';
-import { formaterNOK } from '../../../../../utils/string-utils';
+import { formaterNOK } from '../utils/utbetalinger-utils';
 import TotaltUtbetaltDetaljer from './TotaltUtbetaltDetaljer';
 
 Date.now = () => new Date().getTime(); // for å motvirke Date.now() mock i setupTests.ts
