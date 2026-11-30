@@ -45,7 +45,7 @@ function useHoldUlestIndikatorOppdatert(
 }
 
 function OppdateringsloggContainer() {
-    const now = Date.now();
+    const [now, settNow] = useState(Date.now);
     const allInnslag = lagOppdateringsloggConfig();
     const oppdateringslogg: OppdateringsloggInnslag[] = allInnslag.filter(
         (innslag) => innslag.aktiv && innslag.dato.getTime() <= now
@@ -64,7 +64,6 @@ function OppdateringsloggContainer() {
 
     const [apen, settApen] = useState(false);
     const [openKey, settOpenKey] = useState(0);
-    const [timerOppdatering, settTimerOppdatering] = useState(0);
     const [sistLesteId, settSistLesteId] = useSisteLestOppdateringLogg();
     const element = useWaitForElement(`#${DecoratorButtonId}`);
 
@@ -74,9 +73,9 @@ function OppdateringsloggContainer() {
         // Timeren utløser en ny render som oppdaterer innslag og ulestvarsel uten å laste siden på nytt.
         // Er publiseringen mer enn 24,9 dager unna, beregner vi gjenværende ventetid når timeren utløses.
         const forsinkelse = Math.min(Math.max(0, nestePublisering - Date.now()), MAX_TIMEOUT_DELAY);
-        const timeoutId = window.setTimeout(() => settTimerOppdatering(timerOppdatering + 1), forsinkelse);
+        const timeoutId = window.setTimeout(() => settNow(Date.now()), forsinkelse);
         return () => window.clearTimeout(timeoutId);
-    }, [nestePublisering, timerOppdatering]);
+    }, [nestePublisering, now]);
 
     const aapne = useCallback(() => {
         const nyesteId = Math.max(-1, ...oppdateringslogg.map((innslag) => innslag.id));
