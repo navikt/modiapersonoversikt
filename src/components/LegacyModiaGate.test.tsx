@@ -173,6 +173,8 @@ it.each([
     ['/person/varsler', '/new/person/varsler', {}],
     ['/person/saker', '/new/person/dokumenter', {}],
     ['/saker', '/new/person/dokumenter', {}],
+    ['/person/saker?dokument=dokument-1', '/new/dokument', { dokument: 'dokument-1', journalpost: undefined }],
+    ['/saker?dokument=vedlegg-1', '/new/dokument', { dokument: 'vedlegg-1', journalpost: undefined }],
     [
         '/dokument?dokument=dokument-1&journalpost=journalpost-1',
         '/new/dokument',

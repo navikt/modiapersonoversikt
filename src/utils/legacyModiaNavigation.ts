@@ -18,6 +18,12 @@ export function getNyModiaRedirect(
     } else if (pathnameMatch === '/person/varsler') {
         return { to: '/new/person/varsler' as const, search: {} };
     } else if (pathnameMatch === '/person/saker' || pathnameMatch === '/saker') {
+        if (search.dokument) {
+            return {
+                to: '/new/dokument' as const,
+                search: { dokument: search.dokument, journalpost: search.journalpost }
+            };
+        }
         return { to: '/new/person/dokumenter' as const, search: {} };
     } else if (pathnameMatch === '/dokument' && search.dokument) {
         return {
