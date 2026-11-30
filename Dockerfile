@@ -12,7 +12,7 @@ RUN --mount=type=secret,id=node_auth_token \
 COPY . /app
 RUN --mount=type=secret,id=node_auth_token \
   env "pnpm_config_//npm.pkg.github.com/:_authToken=$(cat /run/secrets/node_auth_token)" \
-  pnpm install -r --offline
+  pnpm install -r --prefer-offline
 
 RUN pnpm run build
 
