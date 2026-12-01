@@ -109,8 +109,8 @@ function SeksjonWrapper({
 
 function hentToppkortBakgrunnsklasse(kjonn: string | undefined, erDod: boolean): string | undefined {
     if (erDod) return 'bg-ax-bg-neutral-soft';
-    if (kjonn === Kjonn.K) return 'bg-ax-bg-brand-magenta-soft';
-    if (kjonn === Kjonn.M) return 'bg-ax-bg-info-soft';
+    if (kjonn === Kjonn.K) return 'bg-ax-bg-brand-magenta-moderate';
+    if (kjonn === Kjonn.M) return 'bg-ax-bg-info-moderate';
     return undefined;
 }
 
