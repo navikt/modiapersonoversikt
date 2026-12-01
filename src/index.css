@@ -10,7 +10,7 @@
 }
 
 .aksel-theme[data-background="true"].light {
-    background-color: var(--ax-bg-sunken);
+    background-color: var(--ax-neutral-300);
 }
 
 .dekorator {
