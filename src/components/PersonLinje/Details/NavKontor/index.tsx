@@ -14,13 +14,19 @@ import {
 import { useAtomValue } from 'jotai';
 import type { ReactNode } from 'react';
 import QueryErrorBoundary from 'src/components/QueryErrorBoundary';
-import { useArbeidsoppfolging, useBaseUrls, usePersonData } from 'src/lib/clients/modiapersonoversikt-api';
+import { SyfoVeilederStatus } from 'src/generated/modiapersonoversikt-api';
+import {
+    useArbeidsoppfolging,
+    useBaseUrls,
+    usePersonData,
+    useSyfoVeileder
+} from 'src/lib/clients/modiapersonoversikt-api';
 import { themeAtom } from 'src/lib/state/theme';
 import { PersonDataFeilendeSystemer } from 'src/lib/types/modiapersonoversikt-api';
 import NavLogoWhite from 'src/svg/NavLogoWhite.svg';
 import NavLogoNy from 'src/svg/navLogoNy.svg';
 import { harFeilendeSystemer } from '../../utils';
-import { Adresseinfo } from '../components';
+import { Adresseinfo, SeksjonFeil } from '../components';
 
 const IKKE_TILGJENGELIG = 'Ikke tilgjengelig';
 const STENGT = 'Stengt';
@@ -79,6 +85,30 @@ function Veileder() {
     return (
         <InfoFelt label="Veileder - arbeidsoppfølging">
             <BodyShort size="small">{veileder.navn}</BodyShort>
+        </InfoFelt>
+    );
+}
+
+function SyfoVeileder() {
+    const { data, isLoading, errorMessages } = useSyfoVeileder();
+
+    return (
+        <InfoFelt label="Veileder - sykefraværsoppfølging">
+            {isLoading ? (
+                <Skeleton variant="text" />
+            ) : errorMessages.length > 0 ? (
+                <SeksjonFeil feilmeldinger={errorMessages} />
+            ) : data?.status === SyfoVeilederStatus.IKKE_TILDELT ? (
+                <BodyShort size="small" textColor="subtle">
+                    Ikke tildelt
+                </BodyShort>
+            ) : data?.status === SyfoVeilederStatus.FUNNET ? (
+                <BodyShort size="small">{data.navn || 'Navn ikke tilgjengelig'}</BodyShort>
+            ) : (
+                <InlineMessage status="warning" size="small">
+                    Kunne ikke laste veileder for sykefraværsoppfølging
+                </InlineMessage>
+            )}
         </InfoFelt>
     );
 }
@@ -161,7 +191,10 @@ function NavKontor() {
                 )}
             </HStack>
 
-            <Veileder />
+            <HGrid columns={{ xs: 1, sm: 2 }} gap="space-16" align="start">
+                <Veileder />
+                <SyfoVeileder />
+            </HGrid>
 
             <HGrid columns={{ xs: 1, sm: 2 }} gap={{ xs: 'space-16', sm: 'space-8 space-16' }} align="start">
                 <InfoFelt label="Besøksadresse">
