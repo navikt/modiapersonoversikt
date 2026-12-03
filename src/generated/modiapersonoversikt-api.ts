@@ -349,7 +349,28 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /**
+         * Hent sykefraværsoppfølging og dagens syfo-veileder
+         * @description Arena-punkter følger valgt periode. Dagens syfo-veileder hentes uavhengig av perioden, med egen oppslagsstatus.
+         */
         post: operations["hentSykefravaerOppfolging"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rest/oppfolging/sykefravaeroppfolging/veileder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hent dagens veileder for sykefraværsoppfølging */
+        post: operations["hentSyfoVeileder"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1335,6 +1356,14 @@ export interface components {
         LocalDate: {
             /** Format: date */
             value?: string;
+            /** Format: date */
+            value$kotlinx_datetime: string;
+            /**
+             * Format: int32
+             * @deprecated
+             * @description Use the 'month' property instead
+             */
+            monthNumber: number;
             /** Format: int32 */
             year: number;
             /**
@@ -1351,7 +1380,11 @@ export interface components {
             dayOfYear: number;
             /** Format: int32 */
             day: number;
-            /** Format: date */
+        };
+        LocalDateTime: {
+            /** Format: date-time */
+            value?: string;
+            /** Format: date-time */
             value$kotlinx_datetime: string;
             /**
              * Format: int32
@@ -1359,10 +1392,8 @@ export interface components {
              * @description Use the 'month' property instead
              */
             monthNumber: number;
-        };
-        LocalDateTime: {
-            /** Format: date-time */
-            value?: string;
+            /** Format: int32 */
+            nanosecond: number;
             time: components["schemas"]["LocalTime"];
             /** Format: int32 */
             year: number;
@@ -1387,30 +1418,20 @@ export interface components {
             date: components["schemas"]["LocalDate"];
             /** Format: int32 */
             day: number;
-            /** Format: date-time */
-            value$kotlinx_datetime: string;
-            /**
-             * Format: int32
-             * @deprecated
-             * @description Use the 'month' property instead
-             */
-            monthNumber: number;
-            /** Format: int32 */
-            nanosecond: number;
         };
         LocalTime: {
             /** Format: time-local */
             value?: string;
+            /** Format: time-local */
+            value$kotlinx_datetime: string;
+            /** Format: int32 */
+            nanosecond: number;
             /** Format: int32 */
             hour: number;
             /** Format: int32 */
             minute: number;
             /** Format: int32 */
             second: number;
-            /** Format: time-local */
-            value$kotlinx_datetime: string;
-            /** Format: int32 */
-            nanosecond: number;
         };
         ResultatSoknadsstatus: {
             resultat: components["schemas"]["SoknadsstatusSakstema"][];
@@ -1995,8 +2016,29 @@ export interface components {
         YtelseDTO: {
             type: string;
         };
+        SyfoVeileder: {
+            navn?: string | null;
+            status: components["schemas"]["SyfoVeilederStatus"];
+        };
+        /** @enum {string} */
+        SyfoVeilederStatus: SyfoVeilederStatus;
         SykefravaerOppfolgingDTO: {
             sykefravaersoppfolging?: components["schemas"]["SyfoPunktDTO"][] | null;
+            /** @description Dagens tildelte veileder, uavhengig av Arena-perioden. Feil og tilgangsavslag oppgis i status. */
+            syfoVeileder: components["schemas"]["SyfoVeileder"];
+        };
+        ProblemDetail: {
+            /** Format: uri */
+            type?: string;
+            title?: string;
+            /** Format: int32 */
+            status?: number;
+            detail?: string;
+            /** Format: uri */
+            instance?: string;
+            properties?: {
+                [key: string]: unknown;
+            };
         };
         AggregertPeriodeArbeidssoekerregisteretDto: {
             /** Format: uuid */
@@ -2616,7 +2658,9 @@ export type OppfolgingsYtelseDto = components['schemas']['OppfolgingsYtelseDTO']
 export type SyfoPunktDto = components['schemas']['SyfoPunktDTO'];
 export type UtvidetOppfolgingDto = components['schemas']['UtvidetOppfolgingDTO'];
 export type YtelseDto = components['schemas']['YtelseDTO'];
+export type SyfoVeileder = components['schemas']['SyfoVeileder'];
 export type SykefravaerOppfolgingDto = components['schemas']['SykefravaerOppfolgingDTO'];
+export type ProblemDetail = components['schemas']['ProblemDetail'];
 export type AggregertPeriodeArbeidssoekerregisteretDto = components['schemas']['AggregertPeriodeArbeidssoekerregisteretDto'];
 export type AnnetArbeidssoekerregisteretDto = components['schemas']['AnnetArbeidssoekerregisteretDto'];
 export type BekreftelseArbeidssoekerregisteretDto = components['schemas']['BekreftelseArbeidssoekerregisteretDto'];
@@ -3236,6 +3280,48 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SykefravaerOppfolgingDTO"];
+                };
+            };
+        };
+    };
+    hentSyfoVeileder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FnrRequest"];
+            };
+        };
+        responses: {
+            /** @description Veileder funnet eller ikke tildelt */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyfoVeileder"];
+                };
+            };
+            /** @description Ikke tilgang til syfo-veileder */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Oppslag hos Syfo eller Nom feilet */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
@@ -4264,6 +4350,12 @@ export enum IdentInformasjonGruppe {
     FOLKEREGISTERIDENT = "FOLKEREGISTERIDENT",
     NPID = "NPID",
     __UNKNOWN_VALUE = "__UNKNOWN_VALUE"
+}
+export enum SyfoVeilederStatus {
+    FUNNET = "FUNNET",
+    IKKE_TILDELT = "IKKE_TILDELT",
+    MANGLER_TILGANG = "MANGLER_TILGANG",
+    FEIL = "FEIL"
 }
 export enum AnnetArbeidssoekerregisteretDtoAndreForholdHindrerArbeid {
     UKJENT_VERDI = "UKJENT_VERDI",

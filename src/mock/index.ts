@@ -39,6 +39,7 @@ import {
     getMockArbeidsoppfolging,
     getMockOppfolging,
     getMockOppslagArbeidssoekerregisteret,
+    getMockSyfoVeileder,
     getMockSykefravaersoppfolging,
     getMockYtelserOgKontrakter
 } from './oppfolging-mock';
@@ -252,6 +253,15 @@ const sykefravaeroppfolgingHandler = http.post(
     )
 );
 
+const syfoVeilederHandler = http.post(
+    `${apiBaseUri}/oppfolging/sykefravaeroppfolging/veileder`,
+    withDelayedResponse(
+        randomDelay(),
+        fodselsNummerErGyldigStatus,
+        mockGeneratorMedFodselsnummerV2(getMockSyfoVeileder)
+    )
+);
+
 const arbeidsoppfolgingHandler = http.post(
     `${apiBaseUri}/oppfolging/arbeidsoppfolging`,
     withDelayedResponse(
@@ -436,6 +446,7 @@ export const handlers: (HttpHandler | WebSocketHandler)[] = [
     ytelserogkontrakterHandler,
     gjeldende14aVedtakHandler,
     sykefravaeroppfolgingHandler,
+    syfoVeilederHandler,
     arbeidsoppfolgingHandler,
     oppslagArbeidssoekerregisteretHandler,
     varslerHandler,
