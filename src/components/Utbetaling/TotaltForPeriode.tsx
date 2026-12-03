@@ -6,7 +6,6 @@ import type { YtelseOppsummering } from 'src/components/Utbetaling/utils';
 import {
     erUtbetalt,
     fargePaBelop,
-    formaterNOK,
     getAlleYtelseTyper,
     oppsummerUtbetalteYtelser,
     summertBruttobelopFraUtbetalinger,
@@ -17,6 +16,7 @@ import {
 } from 'src/components/Utbetaling/utils';
 import { formaterPeriode } from 'src/components/ytelser/utils';
 import { formatterDato } from 'src/utils/date-utils';
+import { formaterNOK } from 'src/utils/string-utils';
 
 const YtelseOppsummeringTabell = ({ rader }: { rader: YtelseOppsummering[] }) => (
     <div className="overflow-x-auto print:overflow-visible">
