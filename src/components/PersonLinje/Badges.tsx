@@ -1,4 +1,5 @@
 import { Heading, Tag } from '@navikt/ds-react';
+import dayjs from 'dayjs';
 import { usePersonData } from 'src/lib/clients/modiapersonoversikt-api';
 import { AdresseBeskyttelseKode, type PersonData } from 'src/lib/types/modiapersonoversikt-api';
 
@@ -160,7 +161,14 @@ function DodsboBadge({ dodsbo }: { dodsbo: PersonData['dodsbo'] }) {
 }
 
 function FullmaktBadge({ fullmektige }: { fullmektige: PersonData['fullmektige'] }) {
-    if (fullmektige.isEmpty()) {
+    const iDag = dayjs();
+    const harAktivFullmakt = fullmektige.some(
+        ({ fullmakt }) =>
+            !dayjs(fullmakt.gyldigFraOgMed).isAfter(iDag, 'day') &&
+            (!fullmakt.gyldigTilOgMed || !dayjs(fullmakt.gyldigTilOgMed).isBefore(iDag, 'day'))
+    );
+
+    if (!harAktivFullmakt) {
         return null;
     }
 
