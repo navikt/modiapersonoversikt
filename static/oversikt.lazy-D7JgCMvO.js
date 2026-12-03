@@ -1,0 +1,2 @@
+import{Ia as e}from"./main-BUeLUfGU.js";import{p as t,t as n}from"./compiler-runtime-sZOoLxse.js";import{n as r}from"./Details-C6ziR1EI.js";var i=n(),a=t();function o(){let e=(0,i.c)(1),t;return e[0]===Symbol.for(`react.memo_cache_sentinel`)?(t=(0,a.jsx)(r,{}),e[0]=t):t=e[0],t}var s=e(`/new/person/oversikt`)({component:o});export{s as Route};
+//# sourceMappingURL=oversikt.lazy-D7JgCMvO.js.map
