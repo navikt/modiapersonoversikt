@@ -3,6 +3,7 @@ import { createLazyFileRoute, Navigate, Outlet, useRouterState } from '@tanstack
 import { useAtomValue } from 'jotai';
 import { Suspense, useEffect, useState } from 'react';
 import { Group, Panel, Separator, useDefaultLayout } from 'react-resizable-panels';
+import { AvslattTilgang } from 'src/components/Enkelttilgang/AvslattTilgang';
 import { TraadList } from 'src/components/Meldinger/List';
 import { MeldingPanel } from 'src/components/melding/MeldingPanel';
 import { PersonLinje } from 'src/components/PersonLinje';
@@ -27,6 +28,7 @@ function PersonRoute() {
 
 function PersonRouteMedTilgang() {
     const tilgang = useTilgangskontroll();
+    const brukerId = useAtomValue(aktivBrukerAtom);
 
     if (tilgang.isPending) return <Skeleton variant="rectangle" height="4rem" />;
     if (tilgang.isError)
@@ -36,11 +38,7 @@ function PersonRouteMedTilgang() {
             </div>
         );
     if (!tilgang.data.harTilgang) {
-        return (
-            <div className="flex-1">
-                <Alert variant="warning">{tilgang.data.message ?? 'Feil sikkerhetsbegrensning'}</Alert>
-            </div>
-        );
+        return <AvslattTilgang begrunnelse={tilgang.data.message} brukerId={brukerId} />;
     }
     return <PersonLayout />;
 }
