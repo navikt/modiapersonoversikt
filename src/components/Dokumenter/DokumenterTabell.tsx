@@ -1,5 +1,5 @@
 import { ExclamationmarkTriangleIcon, ExternalLinkIcon, EyeSlashIcon, FilesIcon } from '@navikt/aksel-icons';
-import { Box, HStack, InlineMessage, Pagination, type SortState, Table, Tag, VStack } from '@navikt/ds-react';
+import { Box, Detail, HStack, InlineMessage, Pagination, type SortState, Table, Tag, VStack } from '@navikt/ds-react';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { AntallTreff } from 'src/components/AntallTreff';
@@ -11,6 +11,7 @@ import {
     DokumentmetadataMottaker
 } from 'src/generated/modiapersonoversikt-api';
 import { trackVisDetaljvisning } from 'src/utils/analytics';
+import { formatterDatoTid } from 'src/utils/date-utils';
 import { formaterDato } from 'src/utils/string-utils';
 
 interface DokumenterSortState extends SortState {
@@ -144,6 +145,11 @@ export const DokumenterTabell = () => {
                                         <HStack justify="space-between" wrap={false}>
                                             <VStack gap="space-4">
                                                 <div>{journalpost.beskrivelse}</div>
+                                                {journalpost.lestDato && (
+                                                    <Detail textColor="subtle">
+                                                        Lest: {formatterDatoTid(journalpost.lestDato)}
+                                                    </Detail>
+                                                )}
                                                 <div className="justify-start">
                                                     {!journalpost.brukerHarTilgang && (
                                                         <Tag
