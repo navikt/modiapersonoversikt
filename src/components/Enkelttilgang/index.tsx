@@ -36,6 +36,10 @@ export function Enkelttilgang({ brukerId, children }: { brukerId: string; childr
         const element = document.createElement('midlertidig-tilgang-skjema');
         element.brukerId = brukerId;
         element.onSubmit = sendEnkelttilgang;
+        element.suksesshandling = {
+            tekst: 'Lukk og last siden på nytt',
+            onClick: () => window.location.reload()
+        };
         const opprettet = () => {
             void queryClient.invalidateQueries({
                 refetchType: 'none',
@@ -47,6 +51,7 @@ export function Enkelttilgang({ brukerId, children }: { brukerId: string; childr
         skjema.current = element;
         return () => {
             element.removeEventListener('enkelttilgang-opprettet', opprettet);
+            element.suksesshandling = undefined;
             element.remove();
             skjema.current = null;
         };

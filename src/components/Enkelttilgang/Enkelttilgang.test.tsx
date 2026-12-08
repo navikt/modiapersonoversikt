@@ -18,6 +18,7 @@ afterEach(() => {
 
 it('kobler properties, markerer tilgangsbeslutning som utdatert uten refetch og fjerner lyttere ved personbytte', async () => {
     vi.mocked(hentEnkelttilgangStatus).mockResolvedValue(true);
+    const reload = vi.spyOn(window.location, 'reload').mockImplementation(() => {});
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const invalidate = vi.spyOn(client, 'invalidateQueries');
     const tilgangKey = ['post', '/rest/tilgang', { body: { fnr: '00000000001' } }];
@@ -43,17 +44,24 @@ it('kobler properties, markerer tilgangsbeslutning som utdatert uten refetch og 
     );
     expect(client.getQueryState(tilgangKey)?.isInvalidated).toBe(true);
     expect(client.getQueryState(gammelTilgangKey)?.isInvalidated).toBe(false);
+    first.dispatchEvent(new CustomEvent('enkelttilgang-lukket'));
+    expect(reload).not.toHaveBeenCalled();
+    expect(first.suksesshandling?.tekst).toBe('Lukk og last siden på nytt');
+    first.suksesshandling?.onClick();
+    expect(reload).toHaveBeenCalledTimes(1);
 
     rerender(view('00000000002'));
     await waitFor(() => expect(container.querySelector('midlertidig-tilgang-skjema')?.brukerId).toBe('00000000002'));
     expect(first.isConnected).toBe(false);
     expect(first.brukerId).toBe('');
+    expect(first.suksesshandling).toBeUndefined();
     first.dispatchEvent(new CustomEvent('enkelttilgang-opprettet'));
     expect(invalidate).toHaveBeenCalledTimes(1);
     const second = container.querySelector('midlertidig-tilgang-skjema');
     unmount();
     expect(second?.isConnected).toBe(false);
     expect(second?.brukerId).toBe('');
+    expect(second?.suksesshandling).toBeUndefined();
     client.clear();
 });
 

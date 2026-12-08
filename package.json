@@ -54,7 +54,7 @@
         "@navikt/ds-react": "^8.22.1",
         "@navikt/ds-tailwind": "^8.22.1",
         "@navikt/fnrvalidator": "^2.2.1",
-        "@navikt/midlertidig-tilgang-skjema": "https://cdn.nav.no/personoversikt/midlertidig-tilgang-skjema/dev/0.1.1/navikt-midlertidig-tilgang-skjema-0.1.1.tgz",
+        "@navikt/midlertidig-tilgang-skjema": "https://cdn.nav.no/personoversikt/midlertidig-tilgang-skjema/dev/0.1.2/navikt-midlertidig-tilgang-skjema-0.1.2.tgz",
         "@navikt/tag-input": "^2.0.2",
         "@navikt/textparser": "^2.5.0",
         "@tanstack/react-form": "^1.33.5",

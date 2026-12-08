@@ -8,7 +8,8 @@ async function openScenario(
         pilot?: boolean;
         resultat?: 'opprettet' | 'ukjent' | 'teknisk-feil';
         tilgangEtterOpprettelse?: boolean;
-    } = {}
+    } = {},
+    navigate: () => Promise<unknown> = () => page.goto('/new/person/hjem', { waitUntil: 'commit' })
 ) {
     await page.addInitScript(() => {
         window.localStorage.setItem('ny-modia-v2', '-1');
@@ -29,7 +30,7 @@ async function openScenario(
     const statusResponse = page.waitForResponse((response) =>
         response.url().endsWith('/rest/tilgang/enkelttilgang/status')
     );
-    await page.goto('/new/person/hjem', { waitUntil: 'commit' });
+    await navigate();
     await entryRequested.promise;
     await page.waitForFunction(() => typeof Reflect.get(window, '$RefreshReg$') === 'function');
     await page.evaluate(async (scenario) => {
@@ -80,7 +81,7 @@ async function openForm(page: Page) {
     return dialog;
 }
 
-test('manuell mockperson beholder bekreftelsen og får tilgang først etter omlasting', async ({ page }) => {
+test('suksessknappen laster siden på nytt og henter en ny tilgangsbeslutning før personvisning', async ({ page }) => {
     await page.addInitScript(() => {
         window.localStorage.setItem('context-bruker', '01810050019');
         window.localStorage.setItem('ny-modia-v2', '-1');
@@ -108,7 +109,13 @@ test('manuell mockperson beholder bekreftelsen og får tilgang først etter omla
     await expect(dialog).toBeVisible();
     await expect(avslag).toBeVisible();
     await expect(page.getByTestId('person-route')).toHaveCount(0);
-    await page.reload();
+    const reload = dialog.getByRole('button', { name: 'Lukk og last siden på nytt', exact: true });
+    await expect(reload).toBeEnabled();
+    const [tilgang] = await Promise.all([
+        page.waitForResponse((response) => new URL(response.url()).pathname.endsWith('/rest/tilgang')),
+        reload.click()
+    ]);
+    expect(await tilgang.json()).toMatchObject({ harTilgang: true });
     await expect(page.getByTestId('person-route')).toBeVisible();
     await expect(avslag).toHaveCount(0);
 });
@@ -182,7 +189,9 @@ test('bekreftet opprettelse viser ikke beskyttet innhold når ny sideinnlasting 
     await dialog.getByRole('button', { name: 'Be om tilgang', exact: true }).click();
     await expect(dialog.getByText(/Midlertidig tilgang er opprettet/)).toBeVisible();
     await expect(page.getByTestId('person-route')).toHaveCount(0);
-    await openScenario(page, { pilot: false });
+    await openScenario(page, { pilot: false }, () =>
+        dialog.getByRole('button', { name: 'Lukk og last siden på nytt', exact: true }).click({ noWaitAfter: true })
+    );
     await expect(page.getByText('Syntetisk overstyrbart avslag').first()).toBeVisible();
     await expect(page.getByTestId('person-route')).toHaveCount(0);
 });
@@ -201,6 +210,28 @@ test('ukjent resultat sperrer ny innsending og lukking tømmer felter og gjenopp
     await expect(page.getByRole('button', { name: 'Be om tilgang', exact: true })).toBeFocused();
     const reopened = await openForm(page);
     await expect(reopened.getByRole('textbox', { name: /Hvorfor trenger du tilgang/ })).toHaveValue('');
+    await expect(page.getByTestId('person-route')).toHaveCount(0);
+});
+
+test('vanlig lukking av suksessdialogen laster ikke siden på nytt', async ({ page }) => {
+    await openScenario(page, { resultat: 'opprettet' });
+    const dialog = await openForm(page);
+    await dialog.getByRole('radio', { name: 'Ut dagen' }).check();
+    await dialog.getByRole('textbox', { name: /Hvorfor trenger du tilgang/ }).fill('Syntetisk testbegrunnelse');
+    await dialog.getByRole('button', { name: 'Be om tilgang', exact: true }).click();
+    await expect(dialog.getByText(/Midlertidig tilgang er opprettet/)).toBeVisible();
+    const navigations: string[] = [];
+    page.on('framenavigated', (frame) => {
+        if (frame === page.mainFrame()) navigations.push(frame.url());
+    });
+    await dialog.getByRole('button', { name: 'Lukk', exact: true }).click();
+    await expect(dialog).not.toBeVisible();
+    await expect
+        .poll(() => page.evaluate(() => document.querySelector('midlertidig-tilgang-skjema')?.open))
+        .toBe(false);
+    await expect(page.getByRole('button', { name: 'Be om tilgang', exact: true })).toBeFocused();
+    await openForm(page);
+    expect(navigations).toEqual([]);
     await expect(page.getByTestId('person-route')).toHaveCount(0);
 });
 
