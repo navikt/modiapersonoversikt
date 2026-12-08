@@ -24,6 +24,7 @@ const LocaleVelger = () => {
     return (
         <Select
             size="small"
+            value={value.locale}
             onChange={(event) =>
                 setValue((values) => ({
                     ...values,
