@@ -1,6 +1,6 @@
 import { Box, Button, HGrid, HStack, VStack } from '@navikt/ds-react';
-import { atom, useAtom } from 'jotai';
-import { type DependencyList, type RefObject, useEffect, useRef } from 'react';
+import { atom, useAtom, useSetAtom } from 'jotai';
+import { type DependencyList, type RefObject, useEffect, useMemo, useRef } from 'react';
 import type * as StandardTeksterModels from 'src/app/personside/dialogpanel/sendMelding/standardTekster/domain';
 import type * as StandardTeksterType from 'src/app/personside/dialogpanel/sendMelding/standardTekster/domain.ts';
 import { erGyldigValg, rapporterBruk } from 'src/app/personside/dialogpanel/sendMelding/standardTekster/sokUtils';
@@ -51,8 +51,8 @@ function submitTekst(values: standardTekstSok, velgTekst: (tekst: string) => voi
 }
 
 const useSetDefaultAtomVerdier = (hentetTekster?: StandardTeksterType.Tekster) => {
-    const [_value, setValue] = useAtom(standardTekstSokAtom);
-    const tekster: StandardTeksterType.Tekst[] = hentetTekster ? Object.values(hentetTekster) : [];
+    const setValue = useSetAtom(standardTekstSokAtom);
+    const tekster = useMemo(() => (hentetTekster ? Object.values(hentetTekster) : []), [hentetTekster]);
 
     useEffect(() => {
         setValue(() => ({
@@ -76,18 +76,32 @@ function StandardTekster({
 }) {
     const { data } = useStandardTekster();
     useSetDefaultAtomVerdier(data);
-    const [values] = useAtom(standardTekstSokAtom);
+    const [values, setValues] = useAtom(standardTekstSokAtom);
     const autoFullforData = useAutoFullforData();
     const listeRef = useRef<HTMLDivElement | null>(null);
     const sokRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        if (!values.tekst) {
+            return;
+        }
+        const locales = Object.keys(values.tekst.innhold) as Locale[];
+        if (locales.includes(values.locale)) {
+            return;
+        }
+        const locale = locales.includes(Locale.nb_NO) ? Locale.nb_NO : locales[0];
+        if (locale) {
+            setValues((values) => ({ ...values, locale }));
+        }
+    }, [values.tekst, values.locale, setValues]);
 
     const submitTekstOgLukkModal = () => {
         submitTekst(values, velgTekst, autoFullforData);
         modalRef?.current?.close();
     };
 
-    useSubmitTekstByEnter(listeRef, submitTekstOgLukkModal, [values.filtrerteTekster, values.tekst]);
-    useSubmitTekstByEnter(sokRef, submitTekstOgLukkModal, [values.filtrerteTekster, values.tekst]);
+    useSubmitTekstByEnter(listeRef, submitTekstOgLukkModal, [values.filtrerteTekster, values.tekst, values.locale]);
+    useSubmitTekstByEnter(sokRef, submitTekstOgLukkModal, [values.filtrerteTekster, values.tekst, values.locale]);
 
     return (
         <Box>

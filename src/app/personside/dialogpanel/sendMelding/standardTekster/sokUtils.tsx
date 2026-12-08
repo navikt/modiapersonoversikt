@@ -3,9 +3,17 @@ import type * as StandardTekster from './domain';
 import type { Tekster } from './domain';
 
 export function rapporterBruk(tekst: StandardTekster.Tekst): void {
-    fetch(`${import.meta.env.BASE_URL}/proxy/modia-skrivestotte/skrivestotte/statistikk/${tekst.id}`, {
+    void fetch(`${import.meta.env.BASE_URL}proxy/modia-skrivestotte/skrivestotte/statistikk/${tekst.id}`, {
         method: 'POST'
-    });
+    })
+        .then((response) => {
+            if (!response.ok) {
+                console.warn('Kunne ikke registrere bruk av standardtekst.', { status: response.status });
+            }
+        })
+        .catch(() => {
+            console.warn('Kunne ikke registrere bruk av standardtekst.');
+        });
 }
 
 export function sokEtterTekster(data: Tekster | undefined, query: string): Array<StandardTekster.Tekst> {
