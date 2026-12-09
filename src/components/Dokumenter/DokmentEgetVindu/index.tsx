@@ -5,6 +5,7 @@ import { AlertBanner } from 'src/components/AlertBanner';
 import DokumentVisning from 'src/components/Dokumenter/DokumentVisning';
 import { getSaksdokumentUrl } from 'src/components/Dokumenter/utils';
 import { CenteredLazySpinner } from 'src/components/LazySpinner';
+import { ResultatSaksDokumenterFeilendeSystemer } from 'src/generated/modiapersonoversikt-api';
 import { useSakerDokumenter } from 'src/lib/clients/modiapersonoversikt-api';
 import { useOnMount } from 'src/utils/customHooks';
 
@@ -44,6 +45,20 @@ function DokumentMedJournalpostOppslag({ fnr, dokument }: { fnr: string; dokumen
         [post.hoveddokument, ...post.vedlegg].some((doc) => doc.dokumentreferanse === dokument)
     );
     if (!journalpost) {
+        if (data?.feilendeSystemer.includes(ResultatSaksDokumenterFeilendeSystemer.JOARK_SIKKERHETSBEGRENSNING)) {
+            return (
+                <AlertBanner alerts={['Dokumentlisten er begrenset av tilgangsregler. Dokumentet kan være skjult.']} />
+            );
+        }
+        if (
+            data?.feilendeSystemer.some(
+                (system) =>
+                    system === ResultatSaksDokumenterFeilendeSystemer.SAF ||
+                    system === ResultatSaksDokumenterFeilendeSystemer.JOARK
+            )
+        ) {
+            return <AlertBanner alerts={['Kunne ikke hente hele dokumentlisten. Prøv å laste siden på nytt.']} />;
+        }
         return <AlertBanner alerts={['Fant ikke dokumentet for denne personen. Kontroller lenken.']} />;
     }
 

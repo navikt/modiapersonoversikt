@@ -1,6 +1,9 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { useSyncExternalStore } from 'react';
-import type { ResultatSaksDokumenter } from 'src/generated/modiapersonoversikt-api';
+import {
+    type ResultatSaksDokumenter,
+    ResultatSaksDokumenterFeilendeSystemer
+} from 'src/generated/modiapersonoversikt-api';
 import { useSakerDokumenter } from 'src/lib/clients/modiapersonoversikt-api';
 import { getAremarkSaksOgDokumenterListe } from 'src/mock/saksoversikt/aremark-saks-og-dokumenter-mock';
 import { dokumentSearchSchema } from 'src/routes/new/dokument';
@@ -103,4 +106,44 @@ it('viser en feilmelding når dokumentreferansen ikke finnes', () => {
 
     expect(screen.getByText('Fant ikke dokumentet for denne personen. Kontroller lenken.')).toBeVisible();
     expect(DokumentVisning).not.toHaveBeenCalled();
+});
+
+it.each([ResultatSaksDokumenterFeilendeSystemer.SAF, ResultatSaksDokumenterFeilendeSystemer.JOARK])(
+    'viser at dokumentlisten er ufullstendig ved feil fra %s',
+    (system) => {
+        response.data = { dokumenter: [], temaer: [], feilendeSystemer: [system] };
+        render(<DokumentEgetVindu fnr="00000000000" />);
+
+        expect(screen.getByText('Kunne ikke hente hele dokumentlisten. Prøv å laste siden på nytt.')).toBeVisible();
+        expect(
+            screen.queryByText('Fant ikke dokumentet for denne personen. Kontroller lenken.')
+        ).not.toBeInTheDocument();
+        expect(DokumentVisning).not.toHaveBeenCalled();
+    }
+);
+
+it('viser at tilgangsregler begrenser dokumentlisten når dokumentet ikke finnes', () => {
+    response.data = {
+        dokumenter: [],
+        temaer: [],
+        feilendeSystemer: [ResultatSaksDokumenterFeilendeSystemer.JOARK_SIKKERHETSBEGRENSNING]
+    };
+    render(<DokumentEgetVindu fnr="00000000000" />);
+
+    expect(
+        screen.getByText('Dokumentlisten er begrenset av tilgangsregler. Dokumentet kan være skjult.')
+    ).toBeVisible();
+    expect(screen.queryByText('Fant ikke dokumentet for denne personen. Kontroller lenken.')).not.toBeInTheDocument();
+    expect(DokumentVisning).not.toHaveBeenCalled();
+});
+
+it('åpner dokumentet når det finnes selv om dokumentlisten er ufullstendig', () => {
+    response.data = {
+        dokumenter: [journalpost],
+        temaer: [],
+        feilendeSystemer: [ResultatSaksDokumenterFeilendeSystemer.SAF]
+    };
+    render(<DokumentEgetVindu fnr="00000000000" />);
+
+    expect(screen.getByText('Dokumentvisning')).toBeVisible();
 });

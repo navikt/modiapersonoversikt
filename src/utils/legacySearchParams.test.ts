@@ -1,5 +1,6 @@
 import { defaultParseSearch } from '@tanstack/react-router';
 import { indexSearchSchema } from 'src/routes';
+import { dokumentSearchSchema } from 'src/routes/new/dokument';
 import { describe, expect, it } from 'vitest';
 
 const legacyParams = ['sokFnrCode', 'sokFnr', 'henvendelseId', 'oppgaveId', 'behandlingsId'];
@@ -29,4 +30,13 @@ describe('legacy search parameters', () => {
             expect(indexSearchSchema.safeParse(search).success).toBe(false);
         }
     );
+});
+
+describe('dokumentlenker', () => {
+    it.each([{}, { journalpost: undefined }])('bevarer manglende journalpost fra %j', (search) => {
+        expect(dokumentSearchSchema.parse({ dokument: 'dokument-1', ...search })).toEqual({
+            dokument: 'dokument-1',
+            ...search
+        });
+    });
 });
