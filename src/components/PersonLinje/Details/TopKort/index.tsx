@@ -1,6 +1,7 @@
 import { FigureInwardIcon, FigureOutwardIcon } from '@navikt/aksel-icons';
-import { BodyShort, Detail, Heading, HGrid, HStack, InlineMessage, Label, ReadMore, VStack } from '@navikt/ds-react';
-import type { PropsWithChildren } from 'react';
+import { BodyShort, Heading, HGrid, HStack, InlineMessage, Label, ReadMore, VStack } from '@navikt/ds-react';
+import dayjs from 'dayjs';
+import { Fragment, type PropsWithChildren } from 'react';
 import { capitalizeStatsborgerskap } from 'src/components/PersonLinje/Details/Familie/Statsborgerskap';
 import { harFeilendeSystemer, hentNavn } from 'src/components/PersonLinje/utils';
 import { usePersonData } from 'src/lib/clients/modiapersonoversikt-api';
@@ -32,6 +33,9 @@ const OPPHOLDSTYPE_TEKSTER: Record<OppholdType, string> = {
     [OppholdType.__UNKNOWN_VALUE]: 'Ukjent'
 };
 
+type Opphold = NonNullable<PersonData['opphold']>[number];
+type OppholdForekomst = { opphold: Opphold; index: number; nokkel: string };
+
 function Seksjon({ tittel, feilmelding, children }: PropsWithChildren<{ tittel: string; feilmelding?: string }>) {
     if (!feilmelding && !children) return null;
     return (
@@ -44,6 +48,22 @@ function Seksjon({ tittel, feilmelding, children }: PropsWithChildren<{ tittel: 
             ) : (
                 children
             )}
+        </VStack>
+    );
+}
+
+function Oppholdsliste({ opphold }: { opphold: OppholdForekomst[] }) {
+    return (
+        <VStack gap="space-8" className="w-fit max-w-full">
+            {opphold.map(({ opphold: oppforing, nokkel }, index) => (
+                <Fragment key={nokkel}>
+                    {index > 0 && <hr className="border-ax-border-neutral" />}
+                    <div>
+                        <ValidPeriod from={oppforing.oppholdFra} to={oppforing.oppholdTil} />
+                        <BodyShort size="small">Type: {OPPHOLDSTYPE_TEKSTER[oppforing.type]}</BodyShort>
+                    </div>
+                </Fragment>
+            ))}
         </VStack>
     );
 }
@@ -126,6 +146,33 @@ function TopKort() {
     const harDodsbo = person.dodsdato.length > 0 && person.dodsbo.length > 0;
     const hovedadresse = harDodsbo ? undefined : adresser[0];
     const flereAdresser = [...deltBosted, ...(harDodsbo ? adresser : adresser.slice(1))];
+    const iDag = dayjs();
+    const oppholdsoppforinger = (person.opphold ?? []).map((opphold, index) => ({
+        opphold,
+        index,
+        nokkel: `${opphold.type}-${opphold.oppholdFra ?? ''}-${opphold.oppholdTil ?? ''}-${index}`
+    }));
+    const erAktivtOpphold = (opphold: Opphold) =>
+        (!opphold.oppholdFra || !dayjs(opphold.oppholdFra).isAfter(iDag, 'day')) &&
+        (!opphold.oppholdTil || !dayjs(opphold.oppholdTil).isBefore(iDag, 'day'));
+    const erFramtidigOpphold = (opphold: Opphold) =>
+        opphold.oppholdFra && dayjs(opphold.oppholdFra).isAfter(iDag, 'day');
+    const erHistoriskOpphold = (opphold: Opphold) =>
+        !erFramtidigOpphold(opphold) && opphold.oppholdTil && dayjs(opphold.oppholdTil).isBefore(iDag, 'day');
+    const sorterEtterOppholdTil = (a: OppholdForekomst, b: OppholdForekomst) => {
+        const aTil = a.opphold.oppholdTil;
+        const bTil = b.opphold.oppholdTil;
+        if (!aTil && bTil) return -1;
+        if (aTil && !bTil) return 1;
+        if (!aTil || !bTil) return a.index - b.index;
+        return dayjs(bTil).diff(dayjs(aTil)) || a.index - b.index;
+    };
+    const aktiveOpphold = oppholdsoppforinger
+        .filter(({ opphold }) => erAktivtOpphold(opphold))
+        .sort(sorterEtterOppholdTil);
+    const historiskeOpphold = oppholdsoppforinger
+        .filter(({ opphold }) => erHistoriskOpphold(opphold))
+        .sort(sorterEtterOppholdTil);
 
     return (
         <VStack gap="space-28">
@@ -223,13 +270,16 @@ function TopKort() {
                             </BodyShort>
                         </Seksjon>
                     )}
-                    {person.opphold?.map((opphold, index) => (
-                        <Seksjon key={`${opphold.type}-${index}`} tittel="Oppholdstillatelse">
-                            <BodyShort size="small">Type: {OPPHOLDSTYPE_TEKSTER[opphold.type]}</BodyShort>
-                            {opphold.oppholdFra && <Detail>Opphold fra: {formaterDato(opphold.oppholdFra)}</Detail>}
-                            {opphold.oppholdTil && <Detail>Opphold til: {formaterDato(opphold.oppholdTil)}</Detail>}
+                    {(aktiveOpphold.length > 0 || historiskeOpphold.length > 0) && (
+                        <Seksjon tittel="Oppholdstillatelse">
+                            {aktiveOpphold.length > 0 && <Oppholdsliste opphold={aktiveOpphold} />}
+                            {historiskeOpphold.length > 0 && (
+                                <ReadMore header="Vis historiske oppholdstillatelser" size="small">
+                                    <Oppholdsliste opphold={historiskeOpphold} />
+                                </ReadMore>
+                            )}
                         </Seksjon>
-                    ))}
+                    )}
                 </VStack>
             </HGrid>
             <PdlLenke utenBunnpadding />

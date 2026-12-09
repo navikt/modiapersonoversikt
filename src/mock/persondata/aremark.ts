@@ -263,13 +263,23 @@ export const aremark: Person = {
     opphold: [
         {
             type: OppholdType.MIDLERTIDIG,
-            oppholdFra: '2025-01-01' as LocalDate,
-            oppholdTil: '2027-12-31' as LocalDate
+            oppholdFra: '2027-01-01' as LocalDate,
+            oppholdTil: '2029-12-31' as LocalDate
+        },
+        {
+            type: OppholdType.PERMANENT,
+            oppholdFra: '2026-01-01' as LocalDate,
+            oppholdTil: null
+        },
+        {
+            type: OppholdType.OPPLYSNING_MANGLER,
+            oppholdFra: null,
+            oppholdTil: '2022-12-31' as LocalDate
         },
         {
             type: OppholdType.MIDLERTIDIG,
-            oppholdFra: '2027-01-01' as LocalDate,
-            oppholdTil: '2029-12-31' as LocalDate
+            oppholdFra: '2023-01-01' as LocalDate,
+            oppholdTil: '2024-12-31' as LocalDate
         }
     ],
     adressebeskyttelse: [
