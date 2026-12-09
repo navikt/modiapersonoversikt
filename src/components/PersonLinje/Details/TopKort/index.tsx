@@ -157,6 +157,8 @@ function TopKort() {
         (!opphold.oppholdTil || !dayjs(opphold.oppholdTil).isBefore(iDag, 'day'));
     const erFramtidigOpphold = (opphold: Opphold) =>
         opphold.oppholdFra && dayjs(opphold.oppholdFra).isAfter(iDag, 'day');
+    const erHistoriskOpphold = (opphold: Opphold) =>
+        !erFramtidigOpphold(opphold) && opphold.oppholdTil && dayjs(opphold.oppholdTil).isBefore(iDag, 'day');
     const sorterEtterOppholdTil = (a: OppholdForekomst, b: OppholdForekomst) => {
         const aTil = a.opphold.oppholdTil;
         const bTil = b.opphold.oppholdTil;
@@ -169,10 +171,7 @@ function TopKort() {
         .filter(({ opphold }) => erAktivtOpphold(opphold))
         .sort(sorterEtterOppholdTil);
     const historiskeOpphold = oppholdsoppforinger
-        .filter(
-            ({ opphold }) =>
-                !erFramtidigOpphold(opphold) && opphold.oppholdTil && dayjs(opphold.oppholdTil).isBefore(iDag, 'day')
-        )
+        .filter(({ opphold }) => erHistoriskOpphold(opphold))
         .sort(sorterEtterOppholdTil);
 
     return (
