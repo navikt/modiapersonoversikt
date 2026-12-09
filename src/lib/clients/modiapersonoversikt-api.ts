@@ -14,7 +14,7 @@ import {
 } from 'src/components/melding/MeldingPanel';
 import { toast } from 'src/components/toasts';
 import { errorPlaceholder, responseErrorMessage } from 'src/components/ytelser/utils';
-import { type paths, SendMeldingRequestV2TraadType } from 'src/generated/modiapersonoversikt-api';
+import { type paths, SendMeldingRequestV2TraadType, SyfoVeilederStatus } from 'src/generated/modiapersonoversikt-api';
 import { aktivBrukerAtom, aktivEnhetAtom, usePersonAtomValue } from 'src/lib/state/context';
 import { datoSynkende } from 'src/utils/date-utils';
 
@@ -364,6 +364,27 @@ export const useArbeidsoppfolging = () => {
     return {
         ...response,
         errorMessages: errorMessages.filter(Boolean)
+    };
+};
+
+export const useSyfoVeileder = () => {
+    const fnr = usePersonAtomValue();
+    const response = $api.useQuery('post', '/rest/oppfolging/sykefravaeroppfolging/veileder', {
+        body: { fnr }
+    });
+    const tekster = responseErrorMessage('veileder for sykefraværsoppfølging');
+    const manglerTilgang =
+        (response.error instanceof FetchError && response.error.response.status === 403) ||
+        response.data?.status === SyfoVeilederStatus.MANGLER_TILGANG;
+    const errorMessages = manglerTilgang
+        ? [tekster.returnOnForbidden]
+        : response.isError || response.data?.status === SyfoVeilederStatus.FEIL
+          ? [tekster.returnOnError]
+          : [];
+
+    return {
+        ...response,
+        errorMessages
     };
 };
 

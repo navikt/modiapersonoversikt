@@ -1,15 +1,25 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { type SyfoVeileder, SyfoVeilederStatus } from 'src/generated/modiapersonoversikt-api';
 import type { PersonData, Publikumsmottak } from 'src/lib/types/modiapersonoversikt-api';
 import { createPersonData } from 'src/test/createPersonData';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import NavKontor from './index';
 
 let person: PersonData;
+let syfoVeileder: {
+    data?: SyfoVeileder;
+    isLoading: boolean;
+    errorMessages: string[];
+};
+let harArbeidsveileder: boolean;
 
 vi.mock('src/lib/clients/modiapersonoversikt-api', () => ({
     usePersonData: () => ({ data: { person, feilendeSystemer: [] } }),
-    useArbeidsoppfolging: () => ({ data: null }),
+    useArbeidsoppfolging: () => ({
+        data: harArbeidsveileder ? { oppfolging: { veileder: { navn: 'Test Arbeidsveileder' } } } : null
+    }),
+    useSyfoVeileder: () => syfoVeileder,
     useBaseUrls: () => ({ data: { norg2Frontend: 'https://example.no' }, isLoading: false, error: null })
 }));
 
@@ -30,6 +40,12 @@ function mottakGrid(nummer: number): HTMLElement {
 }
 
 beforeEach(() => {
+    harArbeidsveileder = true;
+    syfoVeileder = {
+        data: { navn: 'Test Syfoveileder', status: SyfoVeilederStatus.FUNNET },
+        isLoading: false,
+        errorMessages: []
+    };
     person = createPersonData();
     person.geografiskTilknytning = '0301';
     person.navEnhet = {
@@ -40,6 +56,59 @@ beforeEach(() => {
 });
 
 describe('NavKontor', () => {
+    it('viser begge veilederne ved siden av hverandre', () => {
+        render(<NavKontor />);
+
+        const grid = screen.getByText('Test Arbeidsveileder').closest('.aksel-hgrid');
+        expect(grid).toContainElement(screen.getByText('Test Syfoveileder'));
+        expect(screen.getByText('Veileder - sykefraværsoppfølging')).toBeVisible();
+    });
+
+    it('viser syfoveileder også uten arbeidsoppfølgingsveileder', () => {
+        harArbeidsveileder = false;
+        render(<NavKontor />);
+
+        expect(screen.getByText('Test Syfoveileder')).toBeVisible();
+        expect(screen.queryByText('Veileder - arbeidsoppfølging')).not.toBeInTheDocument();
+    });
+
+    it('viser at syfoveileder ikke er tildelt', () => {
+        syfoVeileder.data = { status: SyfoVeilederStatus.IKKE_TILDELT };
+        render(<NavKontor />);
+
+        expect(screen.getByText('Ikke tildelt')).toBeVisible();
+        expect(screen.getByText('Test Arbeidsveileder')).toBeVisible();
+    });
+
+    it('viser en lasteindikator uten å skjule arbeidsoppfølgingsveilederen', () => {
+        syfoVeileder = { data: undefined, isLoading: true, errorMessages: [] };
+        const { container } = render(<NavKontor />);
+
+        expect(container.querySelector('.aksel-skeleton')).toBeInTheDocument();
+        expect(screen.getByText('Test Arbeidsveileder')).toBeVisible();
+        expect(screen.queryByText('Ikke tildelt')).not.toBeInTheDocument();
+    });
+
+    it.each([
+        'Du har ikke tilgang til veileder for sykefraværsoppfølging',
+        'Kunne ikke laste veileder for sykefraværsoppfølging'
+    ])('viser feilmeldingen «%s» uten å skjule arbeidsoppfølgingsveilederen', (feilmelding) => {
+        syfoVeileder = { data: undefined, isLoading: false, errorMessages: [feilmelding] };
+        render(<NavKontor />);
+
+        expect(screen.getByText(feilmelding)).toBeVisible();
+        expect(screen.getByText('Test Arbeidsveileder')).toBeVisible();
+        expect(screen.queryByText('Ikke tildelt')).not.toBeInTheDocument();
+    });
+
+    it('viser når veilederen er funnet, men navnet mangler', () => {
+        syfoVeileder.data = { status: SyfoVeilederStatus.FUNNET, navn: null };
+        render(<NavKontor />);
+
+        expect(screen.getByText('Navn ikke tilgjengelig')).toBeVisible();
+        expect(screen.queryByText('Ikke tildelt')).not.toBeInTheDocument();
+    });
+
     it('viser kontornummer i parentes etter kontornavnet', () => {
         render(<NavKontor />);
 
