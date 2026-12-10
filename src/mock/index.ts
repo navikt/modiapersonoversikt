@@ -27,6 +27,7 @@ import { mockBaseUrls } from './baseUrls-mock';
 import { getContextHandlers } from './context-mock';
 import { getSFDialogHandlers } from './dialoger/sf-dialoger-mock';
 import { getDraftHandlers } from './draft-mock';
+import { getEnkelttilgangHandlers } from './enkelttilgang-mock';
 import { mockFeatureToggle } from './featureToggle-mock';
 import { getSaksBehandlersEnheterMock } from './getSaksBehandlersEnheterMock';
 import { getMockInnloggetSaksbehandler } from './innloggetSaksbehandler-mock';
@@ -412,6 +413,7 @@ if (import.meta.env.MODE !== 'test') {
 }
 
 export const handlers: (HttpHandler | WebSocketHandler)[] = [
+    ...getEnkelttilgangHandlers(),
     innloggetSaksbehandlerMock,
     persondataMock,
     ...tilgangsKontrollHandler,

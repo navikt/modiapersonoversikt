@@ -209,6 +209,9 @@ importers:
       '@navikt/fnrvalidator':
         specifier: ^2.2.1
         version: 2.2.1
+      '@navikt/midlertidig-tilgang-skjema':
+        specifier: https://cdn.nav.no/personoversikt/midlertidig-tilgang-skjema/dev/0.1.2/navikt-midlertidig-tilgang-skjema-0.1.2.tgz
+        version: https://cdn.nav.no/personoversikt/midlertidig-tilgang-skjema/dev/0.1.2/navikt-midlertidig-tilgang-skjema-0.1.2.tgz
       '@navikt/tag-input':
         specifier: ^2.0.2
         version: 2.0.2(aebf7d8ffc8db34e92abad071089f523)
@@ -1389,6 +1392,11 @@ packages:
 
   '@navikt/fnrvalidator@2.2.1':
     resolution: {integrity: sha512-R6x3MBFC0E/B7oTs+P2jAP+ym7+d6cwSpDsLeMja9IwPpJq3HV/OClFBVWm9fJZPmXfumKRMGy6gqsQPj90ftg==, tarball: https://npm.pkg.github.com/download/@navikt/fnrvalidator/2.2.1/37ed0feb23a7525139ad5512684ff6b0977112c6}
+
+  '@navikt/midlertidig-tilgang-skjema@https://cdn.nav.no/personoversikt/midlertidig-tilgang-skjema/dev/0.1.2/navikt-midlertidig-tilgang-skjema-0.1.2.tgz':
+    resolution: {integrity: sha512-WWBlTb4cv/mu9W/E5OIWZ9zWENQPq0B9yaQfd0qP6QVR48+mLCuiuyFXIYr/9H/fGkRlMl4V6k5h3F7w8INkKw==, tarball: https://cdn.nav.no/personoversikt/midlertidig-tilgang-skjema/dev/0.1.2/navikt-midlertidig-tilgang-skjema-0.1.2.tgz}
+    version: 0.1.2
+    engines: {node: '>=24', npm: '>=11'}
 
   '@navikt/tag-input@2.0.2':
     resolution: {integrity: sha512-1ld7mfoTscx6K2wB6HrxgG8AL3sP+PW8tySygk84txuVgsyAjDHOiw3N3QG5nJcjDTddFXyellyxq6zVC8nOcQ==, tarball: https://npm.pkg.github.com/download/@navikt/tag-input/2.0.2/3140c6202847323a57c4085aa4bcbca31b65866f}
@@ -5370,6 +5378,8 @@ snapshots:
   '@navikt/ds-tokens@8.24.0': {}
 
   '@navikt/fnrvalidator@2.2.1': {}
+
+  '@navikt/midlertidig-tilgang-skjema@https://cdn.nav.no/personoversikt/midlertidig-tilgang-skjema/dev/0.1.2/navikt-midlertidig-tilgang-skjema-0.1.2.tgz': {}
 
   '@navikt/tag-input@2.0.2(aebf7d8ffc8db34e92abad071089f523)':
     dependencies:
