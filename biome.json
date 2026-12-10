@@ -1,5 +1,5 @@
 {
-    "$schema": "https://biomejs.dev/schemas/2.6.5/schema.json",
+    "$schema": "https://biomejs.dev/schemas/2.6.7/schema.json",
     "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
     "files": { "ignoreUnknown": true, "includes": ["**", "!**/*.css"] },
     "formatter": {
@@ -77,6 +77,82 @@
                     },
                     "complexity": {
                         "noArguments": "error"
+                    }
+                }
+            }
+        },
+        {
+            "includes": [
+                "src/**",
+                "!src/app/**",
+                "!src/redux/**",
+                "!src/routes/person.tsx",
+                "!src/routes/person/**",
+                "!src/routes/saker.tsx",
+                "!src/routes/dokument.tsx",
+                "!src/routeTree.gen.ts",
+                "!src/components/autocomplete-textarea/**",
+                "!src/utils/print/MeldingerPrintMarkup.tsx",
+                "!src/rest/resources/dialogResource.tsx",
+                "!src/test/testStore.ts",
+                "!src/test/LegacyTestprovider.tsx"
+            ],
+            "linter": {
+                "rules": {
+                    "style": {
+                        "noRestrictedImports": {
+                            "level": "error",
+                            "options": {
+                                "patterns": [
+                                    {
+                                        "group": [
+                                            "**/app",
+                                            "**/app/**",
+                                            "**/personside",
+                                            "**/personside/**",
+                                            "**/app/routes",
+                                            "**/app/routes/**",
+                                            "**/routes/routing",
+                                            "**/routes/routing.*",
+                                            "**/PersonOppslagHandler",
+                                            "**/PersonOppslagHandler/**",
+                                            "**/LegacyAppContainer",
+                                            "**/LegacyAppContainer.*",
+                                            "**/GlobalStyling",
+                                            "**/GlobalStyling.*",
+                                            "**/IeMacStyling",
+                                            "**/IeMacStyling.*",
+                                            "**/redux",
+                                            "**/redux/**",
+                                            "react-redux",
+                                            "react-redux/**",
+                                            "redux-thunk",
+                                            "redux-thunk/**",
+                                            "redux-devtools-extension",
+                                            "redux-devtools-extension/**",
+                                            "**/routes/person",
+                                            "**/routes/person.*",
+                                            "**/routes/person/**",
+                                            "**/routes/saker",
+                                            "**/routes/saker.*",
+                                            "**/routes/dokument",
+                                            "**/routes/dokument.*",
+                                            "**/autocomplete-textarea",
+                                            "**/autocomplete-textarea/**",
+                                            "**/MeldingerPrintMarkup",
+                                            "**/MeldingerPrintMarkup.*",
+                                            "**/dialogResource",
+                                            "**/dialogResource.*",
+                                            "**/testStore",
+                                            "**/testStore.*",
+                                            "**/LegacyTestprovider",
+                                            "**/LegacyTestprovider.*"
+                                        ],
+                                        "message": "Ny og felles kode skal ikke importere legacy-kode. Bruk eller flytt funksjonaliteten til en felles modul."
+                                    }
+                                ]
+                            }
+                        }
                     }
                 }
             }
