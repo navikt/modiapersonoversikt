@@ -9,7 +9,7 @@ import type { Ytelse } from 'src/generated/modiapersonoversikt-api';
 import { twMerge } from 'tailwind-merge';
 
 export const YtelseDetail = ({ ytelse }: { ytelse: Ytelse }) => (
-    <VStack gap="space-8">
+    <VStack gap="space-8" className="utbetaling-ytelsedetaljer">
         <VStack>
             <Heading size="xsmall" level="4">
                 Utbetaling {getYtelseTema(ytelse)}
