@@ -24,6 +24,38 @@
         display: none !important;
     }
 
+    .utbetalinger-detaljutskrift {
+        break-before: page;
+        overflow-wrap: anywhere;
+
+        /* Flex layout can overlap table rows across printed pages. */
+        .utbetaling-detaljer,
+        .utbetaling-ytelsedetaljer {
+            display: block;
+        }
+
+        .utbetaling-detaljer > * + * {
+            margin-block-start: var(--ax-space-32);
+        }
+
+        .utbetaling-ytelsedetaljer > * + * {
+            margin-block-start: var(--ax-space-8);
+        }
+
+        h3,
+        h4 {
+            break-after: avoid;
+        }
+
+        table {
+            width: 100%;
+        }
+
+        tr {
+            break-inside: avoid;
+        }
+    }
+
     .utbetalinger-oppsummering {
         flex-direction: column;
         min-width: 0;

@@ -1,7 +1,9 @@
 import { PrinterSmallIcon } from '@navikt/aksel-icons';
 import { BodyShort, Button, Heading, HelpText, HStack, ReadMore, Table, VStack } from '@navikt/ds-react';
+import { useState } from 'react';
 import Card from 'src/components/Card';
 import usePrinter from 'src/components/Print/usePrinter';
+import { UtbetalingerPrint } from 'src/components/Utbetaling/UtbetalingerPrint';
 import type { YtelseOppsummering } from 'src/components/Utbetaling/utils';
 import {
     erUtbetalt,
@@ -89,6 +91,7 @@ const YtelseOppsummeringTabell = ({ rader }: { rader: YtelseOppsummering[] }) =>
 
 export const TotaltForPeriode = () => {
     const { data } = useFilterUtbetalinger();
+    const [medDetaljer, setMedDetaljer] = useState(false);
     const printer = usePrinter();
     const PrinterWrapper = printer.printerWrapper;
     const utbetalteUtbetalinger = data.utbetalinger.filter(erUtbetalt);
@@ -174,11 +177,17 @@ export const TotaltForPeriode = () => {
                             )}
                         </VStack>
                     </Card>
+                    {medDetaljer && (
+                        <div className="print-only">
+                            <UtbetalingerPrint utbetalinger={data.utbetalinger} />
+                        </div>
+                    )}
                 </PrinterWrapper>
-                <VStack align="start">
+                <HStack gap="space-8">
                     <Button
                         size="small"
                         onClick={() => {
+                            setMedDetaljer(false);
                             printer.triggerPrint();
                         }}
                         variant="tertiary"
@@ -186,7 +195,18 @@ export const TotaltForPeriode = () => {
                     >
                         Skriv ut
                     </Button>
-                </VStack>
+                    <Button
+                        size="small"
+                        onClick={() => {
+                            setMedDetaljer(true);
+                            printer.triggerPrint();
+                        }}
+                        variant="tertiary"
+                        icon={<PrinterSmallIcon aria-hidden />}
+                    >
+                        Skriv ut med alle detaljer
+                    </Button>
+                </HStack>
             </VStack>
         </VStack>
     );
