@@ -1,0 +1,2 @@
+import{Ga as e,Ii as t,Pi as n}from"./main-CBGbYSbT.js";var r=e(),i=({antall:e,totalt:t,entall:n,flertall:r})=>t!==void 0&&t!==e?`Viser ${e} av ${t} ${r}`:`${e} ${e===1?n:r}`,a=({antall:e,totalt:a,entall:o,flertall:s,isLoading:c=!1})=>(0,r.jsx)(`span`,{"aria-live":`polite`,"aria-atomic":`true`,children:c?(0,r.jsx)(t,{variant:`rounded`,width:`8rem`,height:`1.5rem`}):(0,r.jsx)(n,{size:`small`,variant:`moderate`,"data-color":`neutral`,children:i({antall:e,totalt:a,entall:o,flertall:s})})});export{a as t};
+//# sourceMappingURL=AntallTreff-DUe2q5Ym.js.map
