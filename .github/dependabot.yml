@@ -1,10 +1,6 @@
 version: 2
 
 registries:
-  nav-cdn:
-    type: npm-registry
-    url: https://cdn.nav.no
-    replaces-base: false
   nav-ghpr:
     type: npm-registry
     url: https://npm.pkg.github.com
