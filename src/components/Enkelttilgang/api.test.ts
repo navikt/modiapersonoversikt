@@ -1,6 +1,6 @@
-import type { Innsendingsforesporsel } from '@navikt/midlertidig-tilgang-skjema';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { hentEnkelttilgangStatus, sendEnkelttilgang } from './api';
+import type { Innsendingsforesporsel } from './types';
 
 const request: Innsendingsforesporsel = {
     brukerId: '00000000001',

@@ -121,9 +121,32 @@ test('suksessknappen laster siden på nytt og henter en ny tilgangsbeslutning f�
 });
 
 test('skjuler inngangen uten pilotrettighet', async ({ page }) => {
+    const skjemaRequests: string[] = [];
+    page.on('request', (request) => {
+        if (request.url().includes('/midlertidig-tilgang-skjema/')) skjemaRequests.push(request.url());
+    });
     await openScenario(page, { pilot: false });
     await expect(page.getByRole('button', { name: 'Be om tilgang', exact: true })).toHaveCount(0);
     await expect(page.getByTestId('person-route')).toHaveCount(0);
+    expect(skjemaRequests).toEqual([]);
+});
+
+test('viser lastefeil uten å opprette skjema når CDN-modulen ikke kan hentes', async ({ page }) => {
+    let nedlastinger = 0;
+    await page.route('https://cdn.nav.no/personoversikt/midlertidig-tilgang-skjema/**/*.wc.js', (route) => {
+        nedlastinger++;
+        return route.abort('failed');
+    });
+    await page.route('**/proxy/azure-api/rest/tilgang/enkelttilgang/status', (route) =>
+        route.fulfill({ json: { kanOpprette: true } })
+    );
+    await page.goto('/e2e/fixtures/enkelttilgang.html');
+    await expect(
+        page.getByText('Kunne ikke laste skjemaet for midlertidig tilgang. Last siden på nytt.')
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Be om tilgang', exact: true })).toHaveCount(0);
+    await expect(page.locator('midlertidig-tilgang-skjema')).toHaveCount(0);
+    expect(nedlastinger).toBe(1);
 });
 
 test('manuell mockperson uten søkerettighet viser avslag uten skjema', async ({ page }) => {

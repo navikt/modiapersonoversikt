@@ -60,6 +60,18 @@ docker build -t personoversikt .
 docker run --env-file .env.development --name personoversikt -d -p 8080:80 personoversikt
 ```
 
+### Tilgangsskjema fra CDN
+
+Tilgangsskjemaet lastes som en JavaScript-modul fra CDN etter godkjent rettighetskontroll.
+`src/components/Enkelttilgang/lastSkjema.ts` låser versjonen til `0.1.3` og velger
+`/prod/` på produksjonshostene, ellers `/dev/`. Versjonen må være publisert i begge
+miljøene før deploy til prod. Nettverksfeil og tidsavbrudd vises som lastefeil.
+
+Ved versjonsbytte må de lokale kontraktene i `types.d.ts` og `skjema-elements.d.ts`
+i samme mappe kontrolleres mot produsentens publiserte
+`types.d.ts` og `midlertidig-tilgang-skjema.wc.d.ts`.
+Skjemaet skal ikke samtidig installeres som npm-avhengighet.
+
 ## Dokumentasjon
 
 Vi brukte Architecture Decision Records (ADR) til å beskrive viktige arkitekturbeslutninger for vår app. Dette sjekkes inn i kildekoden og kan bidra til man i ettertid kan skjønne hvorfor koden har blitt sånn den har blitt. Filosofien bak er dokumentert [her](http://thinkrelevance.com/blog/2011/11/15/documenting-architecture-decisions).

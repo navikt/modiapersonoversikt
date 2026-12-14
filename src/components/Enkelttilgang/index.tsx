@@ -1,9 +1,9 @@
 import { BodyShort, Button, VStack } from '@navikt/ds-react';
-import type { MidlertidigTilgangSkjema } from '@navikt/midlertidig-tilgang-skjema';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useEffect, useRef } from 'react';
 import { hentEnkelttilgangStatus, sendEnkelttilgang } from './api';
 import { lastSkjema } from './lastSkjema';
+import type { MidlertidigTilgangSkjema } from './skjema-elements';
 
 export function Enkelttilgang({ brukerId, children }: { brukerId: string; children?: ReactNode }) {
     const queryClient = useQueryClient();
