@@ -39,7 +39,6 @@ import SikkerhetstiltakBanner from './SikkerhetstiltakBanner';
 import TilrettelagtKommunikasjon from './TilrettelagtKommunikasjon';
 import TopKort from './TopKort';
 import UtbetalingerOversikt from './UtbetalingerOversikt';
-import VergemalGammel from './VergemalGammel';
 import YtelserOversikt from './YtelserOversikt';
 
 export const HjemWrapper = () => {
@@ -205,7 +204,6 @@ const PersonlinjeDetailsGammel = () => {
                     <ForeldreAnsvar />
                     <DeltBosted />
                     <TilrettelagtKommunikasjon />
-                    <VergemalGammel />
                     <RettsligHandleevne />
                 </VStack>
                 <VStack flexBasis="30%" flexGrow="1">

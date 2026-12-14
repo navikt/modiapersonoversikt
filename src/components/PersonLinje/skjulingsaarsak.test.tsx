@@ -23,7 +23,6 @@ import SivilstandGammel from './Details/Familie/SivilstandGammel';
 import ForeldreAnsvar from './Details/ForeldreAnsvar';
 import KontaktinformasjonDodsbo from './Details/KontaktInfo/Dodsbo';
 import { Representasjon } from './Details/Representasjon';
-import VergemalGammel from './Details/VergemalGammel';
 import Personopplysninger from './Personopplysninger';
 
 let person: PersonData;
@@ -217,29 +216,25 @@ describe.each([...aarsaker, detaljertAvslag])('%s: %s', (skjulingsaarsak, tekst,
         expect(screen.getAllByText('Leserettigheter: arbeidsavklaringspenger').length).toBeGreaterThan(0);
     });
 
-    it.each([Representasjon, VergemalGammel])(
-        'beholder vergemålsmetadata uten personopplysninger (%s)',
-        async (Komponent) => {
-            person.vergemal = [
-                {
-                    ident: null,
-                    navn: null,
-                    skjulingsaarsak,
-                    tilgangsavslag,
-                    vergesakstype: 'Voksen',
-                    omfang: 'Økonomiske forhold',
-                    historisk: false
-                }
-            ];
-            render(<Komponent />);
-            const utvid = screen.queryByRole('button', { name: /Verge:/ });
-            if (utvid) await userEvent.click(utvid);
-            expect(screen.getAllByText(new RegExp(tekst)).length).toBeGreaterThan(0);
-            expect(screen.getByText(/Økonomiske forhold/)).toBeInTheDocument();
-            expect(screen.queryByText(/Ukjent|Navn ikke tilgjengelig/)).not.toBeInTheDocument();
-            expect(screen.queryByRole('button', { name: /Kopier/ })).not.toBeInTheDocument();
-        }
-    );
+    it('beholder vergemålsmetadata uten personopplysninger', async () => {
+        person.vergemal = [
+            {
+                ident: null,
+                navn: null,
+                skjulingsaarsak,
+                tilgangsavslag,
+                vergesakstype: 'Voksen',
+                omfang: 'Økonomiske forhold',
+                historisk: false
+            }
+        ];
+        render(<Representasjon />);
+        await userEvent.click(screen.getByRole('button', { name: /Verge:/ }));
+        expect(screen.getAllByText(new RegExp(tekst)).length).toBeGreaterThan(0);
+        expect(screen.getByText(/Økonomiske forhold/)).toBeInTheDocument();
+        expect(screen.queryByText(/Ukjent|Navn ikke tilgjengelig/)).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /Kopier/ })).not.toBeInTheDocument();
+    });
 
     it('beholder dødsboadressen og skifteformen når kontaktpersonen er skjult', () => {
         const dodsbo: PersonData['dodsbo'] = [

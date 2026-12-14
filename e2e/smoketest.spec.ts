@@ -192,7 +192,8 @@ test.describe('Representasjon på ny hjemside', () => {
         await expect(page.getByRole('button', { name: 'Testperson Fullmaktsgiver Aktiv' })).toHaveCount(0);
     });
 
-    test('viser ikke de nye listene i ny oversikt eller når Hjem er slått av', async ({ page }) => {
+    test('Oversikt beholder aktive etiketter uten å vise representasjonsdetaljer', async ({ page }) => {
+        await page.clock.setFixedTime(new Date('2026-12-14T12:00:00+01:00'));
         for (const scenario of ['normal', 'home-disabled'] as const) {
             const path = scenario === 'normal' ? '/new/person/oversikt' : '/new/person/hjem';
             if (scenario === 'home-disabled') {
@@ -203,8 +204,14 @@ test.describe('Representasjon på ny hjemside', () => {
             await expect(page).toHaveURL(/\/new\/person\/oversikt(?:[?#]|$)/);
             await expect(page.getByTestId('person-route')).toBeVisible();
             await page.waitForLoadState('networkidle');
-            await expect(page.getByRole('heading', { name: 'Er verge for', exact: true })).toHaveCount(0);
-            await expect(page.getByRole('heading', { name: 'Har fullmakt for', exact: true })).toHaveCount(0);
+            const personlinje = page.locator('#personlinje-header');
+            await expect(personlinje.getByText('Vergemål', { exact: true })).toBeVisible();
+            await expect(personlinje.getByText('Fullmakt', { exact: true })).toBeVisible();
+            await expect(
+                page.getByRole('heading', {
+                    name: /^(Representasjon og rettslig handleevne|Bruker er under vergemål|Vergemål|Verger|Fullmektige|Er verge for|Har fullmakt for)$/
+                })
+            ).toHaveCount(0);
             if (scenario === 'home-disabled') {
                 await expect(page.getByRole('link', { name: /^Hjem/ })).toHaveCount(0);
             }
