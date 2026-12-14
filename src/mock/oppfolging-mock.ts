@@ -6,6 +6,7 @@ import type {
     ArbeidsOppfolgingDto,
     Gjeldende14aVedtakResponse,
     MetadataArbeidssoekerregisteretDto,
+    SyfoVeileder,
     SykefravaerOppfolgingDto
 } from 'src/generated/modiapersonoversikt-api';
 import {
@@ -21,6 +22,7 @@ import {
     PeriodeStartetArbeidssoekerregisteretDtoType,
     ProfileringArbeidssoekerregisteretDtoProfilertTil,
     ProfileringArbeidssoekerregisteretDtoType,
+    SyfoVeilederStatus,
     UtdanningArbeidssoekerregisteretDtoBestaatt,
     UtdanningArbeidssoekerregisteretDtoGodkjent
 } from 'src/generated/modiapersonoversikt-api';
@@ -101,7 +103,15 @@ export function getMockSykefravaersoppfolging(fodselsnummer: string): Sykefravae
     navfaker.seed(`${fodselsnummer}sykefrav`);
 
     return {
-        sykefravaersoppfolging: fyllRandomListe(getSyfoPunkt, 5)
+        sykefravaersoppfolging: fyllRandomListe(getSyfoPunkt, 5),
+        syfoVeileder: getMockSyfoVeileder()
+    };
+}
+
+export function getMockSyfoVeileder(): SyfoVeileder {
+    return {
+        navn: 'Test Syfoveileder',
+        status: SyfoVeilederStatus.FUNNET
     };
 }
 
