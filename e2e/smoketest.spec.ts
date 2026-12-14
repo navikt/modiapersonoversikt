@@ -131,16 +131,19 @@ test.describe('Representasjon på ny hjemside', () => {
             await fullmaktsgiver.focus();
             await fullmaktsgiver.press('Enter');
             await expect(fullmakt.getByText('Leserettigheter: dagpenger')).toBeVisible();
-            const skjult = fullmakt.getByRole('button', { name: 'Personopplysninger skjult Historisk' });
-            await expect(skjult.getByText('Historisk', { exact: true })).toHaveAttribute('data-color', 'neutral');
+            const skjultKnapp = page.getByRole('button', { name: 'Personopplysninger skjult Utgått' });
+            const skjult = fullmakt.locator(skjultKnapp);
+            await expect(skjult.getByText('Utgått', { exact: true })).toHaveAttribute('data-color', 'danger');
             await skjult.click();
             const skjultInnhold = fullmakt
                 .locator('.aksel-accordion__item')
-                .filter({ has: page.getByRole('button', { name: 'Personopplysninger skjult Historisk' }) })
+                .filter({ has: skjultKnapp })
                 .locator('.aksel-accordion__content');
             await expect(skjult).toHaveAttribute('aria-expanded', 'true');
             await expect(skjultInnhold.getByText('Personopplysninger skjult', { exact: true })).toBeVisible();
             await expect(skjultInnhold.getByRole('button', { name: /kopier/i })).toHaveCount(0);
+            await expect(page.getByRole('button', { name: /Tidligere Verge.*Utgått/i })).toBeVisible();
+            await expect(page.getByRole('button', { name: /Truls Tøffel/i })).toHaveCount(0);
             const resultat = await new AxeBuilder({ page })
                 .include('section[aria-label="Er verge for"]')
                 .include('section[aria-label="Har fullmakt for"]')

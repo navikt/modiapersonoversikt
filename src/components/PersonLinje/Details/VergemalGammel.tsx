@@ -4,6 +4,7 @@ import Personopplysninger from 'src/components/PersonLinje/Personopplysninger';
 import { usePersonData } from 'src/lib/clients/modiapersonoversikt-api';
 import { type PersonData, PersonDataFeilendeSystemer } from 'src/lib/types/modiapersonoversikt-api';
 import ValidPeriod from '../common/ValidPeriod';
+import { hentVergemalstatus, useRepresentasjonsdato } from '../representasjonsstatus';
 import { harFeilendeSystemer, hentNavn } from '../utils';
 import { Group, InfoElement } from './components';
 
@@ -64,7 +65,8 @@ function Vergesakstype(props: { vergemal: Verge[] }) {
 function VergemalGammel() {
     const { data } = usePersonData();
     const person = data?.person;
-    const vergemal = person?.vergemal;
+    const iDag = useRepresentasjonsdato();
+    const vergemal = person?.vergemal.filter((verge) => hentVergemalstatus(verge, iDag) === 'Aktiv');
     const feilendeSystemer = data?.feilendeSystemer ?? [];
 
     if (!vergemal || vergemal.isEmpty()) {

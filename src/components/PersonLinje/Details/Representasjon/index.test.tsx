@@ -72,7 +72,7 @@ describe('Representasjonsoppdrag på Hjem', () => {
                 .getAllByRole('button')
                 .map((knapp) => [
                     within(knapp).getByText(/^Testperson/).textContent,
-                    within(knapp).getByText(/^(Aktiv|Fremtidig|Historisk)$/).textContent
+                    within(knapp).getByText(/^(Aktiv|Fremtidig|Utgått)$/).textContent
                 ])
         ).toEqual([
             ['Testperson Begynner', 'Aktiv'],
@@ -80,39 +80,79 @@ describe('Representasjonsoppdrag på Hjem', () => {
             ['Testperson Felles', 'Aktiv'],
             ['Testperson Felles', 'Aktiv'],
             ['Testperson Fremtidig', 'Fremtidig'],
-            ['Testperson Historisk', 'Historisk']
+            ['Testperson Historisk', 'Utgått']
         ]);
         const begynner = screen.getByRole('button', { name: 'Testperson Begynner Aktiv' });
         expect(within(begynner).getByText('Aktiv')).toHaveAttribute('data-color', 'success');
-        for (const status of ['Fremtidig', 'Historisk']) {
-            const knapp = screen.getByRole('button', { name: `Testperson ${status} ${status}` });
-            expect(within(knapp).getByText(status)).toHaveAttribute('data-color', 'neutral');
-        }
+        const fremtidig = screen.getByRole('button', { name: 'Testperson Fremtidig Fremtidig' });
+        const utgatt = screen.getByRole('button', { name: 'Testperson Historisk Utgått' });
+        expect(within(fremtidig).getByText('Fremtidig')).toHaveAttribute('data-color', 'neutral');
+        expect(within(utgatt).getByText('Utgått')).toHaveAttribute('data-color', 'danger');
         await userEvent.click(begynner);
         expect(screen.getByText('Gyldig: 10.03.2026 – 10.03.2026')).toBeVisible();
     });
 
     it('viser også ett vergemål i accordion med statusetikett og bevarer tastaturstyrt utvidelse', async () => {
-        oppdrag = {
-            ...representasjonsoppdragMock,
-            vergehavere: [{ ...representasjonsoppdragMock.vergehavere[0], aktivt: false, gyldigFraOgMed: '2030-01-01' }]
-        };
+        oppdrag = representasjonsoppdragMock;
         render(<Representasjon />);
         expect(screen.getByRole('heading', { name: 'Er verge for', level: 4 })).toBeVisible();
         expect(screen.getByRole('heading', { name: 'Har fullmakt for', level: 4 })).toBeVisible();
-        const verge = screen.getByRole('button', { name: 'Testperson Vergehaver Historisk' });
-        expect(within(verge).getByText('Historisk')).toHaveAttribute('data-color', 'neutral');
+        const verge = screen.getByRole('button', { name: 'Testperson Vergehaver Aktiv' });
         expect(verge).toHaveAttribute('aria-expanded', 'false');
         expect(screen.queryByRole('button', { name: 'Vis detaljer' })).not.toBeInTheDocument();
         verge.focus();
         await userEvent.keyboard('{Enter}');
         expect(verge).toHaveAttribute('aria-expanded', 'true');
         expect(screen.getByText('Vergemålstype: VOKSEN')).toBeVisible();
-        expect(screen.getByText('Gyldig fra: 01.01.2030')).toBeVisible();
+        expect(screen.getByText('Gyldig fra: 01.01.2021')).toBeVisible();
         expect(screen.getByText('Skriverettigheter: arbeidsavklaringspenger')).toBeVisible();
         await userEvent.keyboard('{Enter}');
         expect(verge).toHaveAttribute('aria-expanded', 'false');
         expect(verge).toHaveFocus();
+    });
+
+    it('viser utgåtte fullmakter og vergemål på seksmånedersgrensen, men ikke dagen etter', () => {
+        vi.setSystemTime(new Date('2026-02-28T12:00:00Z'));
+        const sluttdato = '2025-08-31';
+        const verge = { historisk: true, vergesakstype: 'Voksen', omfang: 'Økonomiske forhold' };
+        person.historiskeVergemal = [
+            { ...verge, gyldighetsPeriode: { gyldigTilOgMed: sluttdato } },
+            { ...verge, navn: { fornavn: 'Testperson', etternavn: 'Uten sluttdato' } }
+        ];
+        const oppdragsfullmakt = fullmakt('grense', '2020-01-01', sluttdato);
+        person.fullmektige = [
+            {
+                ident: '00000000000',
+                navn: { fornavn: 'Testperson', etternavn: 'Fullmektig' },
+                fullmakt: {
+                    ...oppdragsfullmakt,
+                    fullmaktId: 'grense',
+                    fullmaktsgiver: person.fnr,
+                    fullmektig: '00000000000',
+                    endringslogg: []
+                }
+            }
+        ];
+        oppdrag = {
+            fullmaktsgivere: [oppdragsfullmakt],
+            vergehavere: [{ ...representasjonsoppdragMock.vergehavere[0], aktivt: false }]
+        };
+
+        const { container, rerender } = render(<Representasjon />);
+        expect(screen.getAllByText('Utgått')).toHaveLength(3);
+        expect(screen.queryByText(/Uten sluttdato/)).not.toBeInTheDocument();
+        expect(screen.queryByRole('heading', { name: 'Er verge for' })).not.toBeInTheDocument();
+
+        vi.setSystemTime(new Date('2026-03-01T12:00:00Z'));
+        rerender(<Representasjon />);
+        expect(screen.queryAllByRole('button')).toHaveLength(0);
+        expect(screen.getByText('Ingen representasjonsdata')).toBeVisible();
+        const skjultHistorikk = container.textContent;
+
+        person = createPersonData();
+        oppdrag = { fullmaktsgivere: [], vergehavere: [] };
+        rerender(<Representasjon />);
+        expect(container.textContent).toBe(skjultHistorikk);
     });
 
     it.each([Skjulingsaarsak.MANGLER_TILGANG, Skjulingsaarsak.UAVKLART])(

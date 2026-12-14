@@ -1,15 +1,4 @@
-import {
-    Accordion,
-    BodyShort,
-    Box,
-    Detail,
-    Heading,
-    HelpText,
-    HStack,
-    InlineMessage,
-    Tag,
-    VStack
-} from '@navikt/ds-react';
+import { Accordion, BodyShort, Box, Detail, Heading, HelpText, HStack, InlineMessage, VStack } from '@navikt/ds-react';
 import dayjs from 'dayjs';
 import { KopierFnrKnapp } from 'src/components/PersonLinje/common/KopierFnrKnapp';
 import Personopplysninger from 'src/components/PersonLinje/Personopplysninger';
@@ -17,7 +6,9 @@ import { hentSkjulingsaarsakTekst } from 'src/components/PersonLinje/skjulingsaa
 import { usePersonData } from 'src/lib/clients/modiapersonoversikt-api';
 import { type PersonData, PersonDataFeilendeSystemer } from 'src/lib/types/modiapersonoversikt-api';
 import { capitalizeName } from 'src/utils/string-utils';
+import type { RepresentasjonMedStatus } from '../../representasjonsstatus';
 import { harFeilendeSystemer, hentNavn, hentPeriodeTekst } from '../../utils';
+import { StatusTag } from './StatusTag';
 
 type Verge = PersonData['vergemal'][0];
 
@@ -74,22 +65,18 @@ function VergeDetaljer(props: { feilendeSystemer: PersonDataFeilendeSystemer[]; 
     );
 }
 
-function Vergemal() {
+function Vergemal({ verger }: { verger: RepresentasjonMedStatus<PersonData['vergemal'][number]>[] }) {
     const { data } = usePersonData();
     const person = data?.person;
-    const vergemal = person?.vergemal ?? [];
-    const historiskeVergeMal = person?.historiskeVergemal ?? [];
     const feilendeSystemer = data?.feilendeSystemer ?? [];
     const navnObjekt = person?.navn.firstOrNull();
     const brukersNavn = navnObjekt
         ? `${navnObjekt.fornavn} ${navnObjekt.mellomnavn ?? ''} ${navnObjekt.etternavn}`
         : null;
 
-    if (vergemal?.isEmpty() && historiskeVergeMal.isEmpty()) {
+    if (verger.isEmpty()) {
         return null;
     }
-
-    const sammenSattVerger = [...vergemal, ...historiskeVergeMal];
 
     return (
         <VStack gap="space-4">
@@ -101,28 +88,16 @@ function Vergemal() {
                 {brukersNavn ? capitalizeName(brukersNavn) : 'ukjent navn'}.
             </Detail>
             <Accordion size="small" indent={false}>
-                {sammenSattVerger.map((verge, index) => {
+                {verger.map(({ forhold: verge, status }, index) => {
                     const vergenavn = verge.skjulingsaarsak
                         ? `Verge: ${hentSkjulingsaarsakTekst(verge.skjulingsaarsak, verge.tilgangsavslag)}`
                         : hentNavn(verge.navn, 'Ukjent verge');
-                    const gyldigFraOgMed = verge.gyldighetsPeriode?.gyldigFraOgMed
-                        ? dayjs(verge.gyldighetsPeriode.gyldigFraOgMed)
-                        : null;
-                    const fremtidig = gyldigFraOgMed?.isAfter(dayjs(), 'day');
                     return (
                         <Accordion.Item key={`${verge.ident}-${index}`}>
                             <Accordion.Header>
                                 <VStack className="justify-start items-start wrap-anywhere">
                                     {vergenavn} - {verge.vergesakstype}
-                                    {!!gyldigFraOgMed && (
-                                        <Tag
-                                            variant="moderate"
-                                            size="xsmall"
-                                            data-color={verge.historisk || fremtidig ? 'neutral' : 'success'}
-                                        >
-                                            {verge.historisk ? 'Historisk' : fremtidig ? 'Fremtidig' : 'Aktiv'}
-                                        </Tag>
-                                    )}
+                                    <StatusTag status={status} />
                                 </VStack>
                             </Accordion.Header>
                             <Accordion.Content>

@@ -52,6 +52,36 @@ describe('Fullmakt-badge', () => {
         expect(screen.getByText('Fullmakt')).toBeVisible();
     });
 
+    describe('Vergemålsetikett', () => {
+        const verge = { historisk: false, vergesakstype: 'Voksen', omfang: 'Økonomiske forhold' };
+
+        it('viser etiketten på siste gyldighetsdag og beholder aktive vergemål uten periode', () => {
+            person.vergemal = [{ ...verge, gyldighetsPeriode: { gyldigTilOgMed: '2026-06-15' } }, verge];
+            const { rerender } = render(<PersonBadges />);
+            expect(screen.getByText('Vergemål')).toBeVisible();
+
+            person.vergemal = person.vergemal.slice(0, 1);
+            rerender(<PersonBadges />);
+            expect(screen.getByText('Vergemål')).toBeVisible();
+
+            person.vergemal = [verge];
+            rerender(<PersonBadges />);
+            expect(screen.getByText('Vergemål')).toBeVisible();
+        });
+
+        it('skjuler etiketten når alle vergemål er fremtidige eller utløpt', () => {
+            person.vergemal = [
+                { ...verge, gyldighetsPeriode: { gyldigFraOgMed: '2026-06-16' } },
+                { ...verge, gyldighetsPeriode: { gyldigTilOgMed: '2026-06-14' } }
+            ];
+            person.historiskeVergemal = [{ ...verge, historisk: true }];
+
+            render(<PersonBadges />);
+
+            expect(screen.queryByText('Vergemål')).not.toBeInTheDocument();
+        });
+    });
+
     it.each([
         ['ingen', []],
         ['historiske', [['2026-06-01', '2026-06-14']]],
