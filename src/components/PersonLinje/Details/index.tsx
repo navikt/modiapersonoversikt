@@ -18,6 +18,7 @@ import { FeatureToggles } from 'src/components/featureToggle/toggleIDs';
 import useFeatureToggle from 'src/components/featureToggle/useFeatureToggle';
 import { Representasjon } from 'src/components/PersonLinje/Details/Representasjon';
 import { usePersonData } from 'src/lib/clients/modiapersonoversikt-api';
+import { useOppslagsloggkandidat } from 'src/lib/oppslagslogg/OppslagsloggPilot';
 import { Kjonn } from 'src/lib/types/modiapersonoversikt-api';
 import DeltBosted from './DeltBosted';
 import DodsdatoInfo from './DodsdatoInfo';
@@ -115,6 +116,7 @@ function hentToppkortBakgrunnsklasse(kjonn: string | undefined, erDod: boolean):
 
 const PersonlinjeDetails = () => {
     const { data } = usePersonData();
+    useOppslagsloggkandidat('HJEM', data?.person ? ['hjem'] : []);
     const kjonn = data?.person?.kjonn.firstOrNull()?.kode;
     const erDod = data?.person?.dodsdato?.isNotEmpty() ?? false;
     const bakgrunnsklasse = hentToppkortBakgrunnsklasse(kjonn, erDod);
@@ -192,6 +194,9 @@ const PersonlinjeDetails = () => {
 };
 
 const PersonlinjeDetailsGammel = () => {
+    const { data } = usePersonData();
+    useOppslagsloggkandidat('OVERSIKT', data?.person ? ['oversikt'] : []);
+
     return (
         <Card className="overflow-auto">
             <HStack gap="space-16" justify="space-between" padding="space-16">

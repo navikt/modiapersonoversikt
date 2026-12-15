@@ -18,6 +18,7 @@ import type {
     Sykepenger,
     SykepengerSpokelse
 } from 'src/generated/modiapersonoversikt-api';
+import { useOppslagsloggkandidat } from 'src/lib/oppslagslogg/OppslagsloggPilot';
 import type { Arbeidsavklaringspenger } from 'src/models/ytelse/arbeidsavklaringspenger';
 import type { Tiltakspenger } from 'src/models/ytelse/tiltakspenger';
 import { YtelseVedtakYtelseType } from 'src/models/ytelse/ytelse-utils';
@@ -69,6 +70,7 @@ const YtelseDataDetails = ({ ytelser }: { ytelser: YtelseVedtak[] }) => {
     const selectedYtelse = ytelser.find((item) => getUnikYtelseKey(item) === id);
 
     useSetIdQueryParam(ytelser);
+    useOppslagsloggkandidat('YTELSE', selectedYtelse ? [getUnikYtelseKey(selectedYtelse)] : []);
 
     if (ytelser.length === 0) {
         return null;

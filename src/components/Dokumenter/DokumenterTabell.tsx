@@ -10,6 +10,7 @@ import {
     DokumentmetadataAvsender,
     DokumentmetadataMottaker
 } from 'src/generated/modiapersonoversikt-api';
+import { useOppslagsloggkandidat } from 'src/lib/oppslagslogg/OppslagsloggPilot';
 import { trackVisDetaljvisning } from 'src/utils/analytics';
 import { formatterDatoTid } from 'src/utils/date-utils';
 import { formaterDato } from 'src/utils/string-utils';
@@ -47,6 +48,12 @@ export const DokumenterTabell = () => {
 
     const { dokumenterPaSide, antallFiltrerte, antallTotalt, antallSider, gjeldendeSide } =
         useSortedAndPaginatedDokumenter({ page, rowsPerPage, sort });
+    useOppslagsloggkandidat(
+        'DOKUMENTER',
+        dokumenterPaSide
+            .filter((journalpost) => journalpost.saksbehandlerHarTilgang)
+            .map((journalpost) => journalpost.id)
+    );
 
     const handleOnExpand = (id: string, isOpen: boolean) => {
         setOpenMap({

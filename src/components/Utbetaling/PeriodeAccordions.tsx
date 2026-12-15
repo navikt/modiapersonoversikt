@@ -78,7 +78,10 @@ const AarAccordion = ({
                         <Accordion.Header>{periode.category}</Accordion.Header>
                         <Accordion.Content className="overflow-x-auto">
                             <VStack gap="space-16">
-                                <UtbetalingerTabell utbetalinger={periode.array} />
+                                <UtbetalingerTabell
+                                    utbetalinger={periode.array}
+                                    vises={openItems.has(periode.category)}
+                                />
                                 <InlineMessage
                                     size="small"
                                     className="px-2"

@@ -6,6 +6,7 @@ import { SkrivNyMeldingKnapp } from 'src/components/melding/SkrivNyMeldingKnapp'
 import Statsborgerskap from 'src/components/PersonLinje/Details/Familie/Statsborgerskap';
 import config from 'src/config';
 import { usePersonData, usePersonOppgaver } from 'src/lib/clients/modiapersonoversikt-api';
+import { useOppslagsloggkandidat } from 'src/lib/oppslagslogg/OppslagsloggPilot';
 import { Kjonn, type KodeBeskrivelseKjonn } from 'src/lib/types/modiapersonoversikt-api';
 import { useGlobalHotkey } from 'src/utils/hooks/use-hotkey';
 import { capitalizeName } from 'src/utils/string-utils';
@@ -42,6 +43,7 @@ const PersonlinjeHeader = () => {
     const { data: oppgaver = [] } = usePersonOppgaver();
 
     const person = data?.person;
+    useOppslagsloggkandidat('PERSONOPPSLAG', person ? ['person'] : []);
     const antallUbesvarteTraader = traader?.filter((traad) => erUbesvartHenvendelseFraBruker(traad))?.length;
 
     const kjonn = person?.kjonn.firstOrNull() ?? ukjentKjonn;

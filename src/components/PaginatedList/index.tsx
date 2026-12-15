@@ -11,6 +11,7 @@ import {
     useState
 } from 'react';
 import { usePiltasterIListe } from 'src/components/sakVelger/keyboardHooks';
+import { useOppslagsloggkandidat } from 'src/lib/oppslagslogg/OppslagsloggPilot';
 
 type Props<T, KeyType> = Omit<ComponentPropsWithRef<typeof VStack>, 'as'> & {
     items: T[];
@@ -24,6 +25,7 @@ type Props<T, KeyType> = Omit<ComponentPropsWithRef<typeof VStack>, 'as'> & {
     isLoading?: boolean;
     onSelectItem?: (item: T) => void;
     selectedItem?: T;
+    oppslagshandling?: 'MELDINGER' | 'YTELSER';
 };
 
 export const PaginatedList = <T, KeyType extends string | number>({
@@ -38,12 +40,19 @@ export const PaginatedList = <T, KeyType extends string | number>({
     isLoading,
     onSelectItem,
     selectedItem,
+    oppslagshandling,
     ...rest
 }: Props<T, KeyType>) => {
     const [page, setPage] = useState(0);
     const pages = useMemo(() => chunk(items, pageSize), [items, pageSize]);
     const pageCount = useMemo(() => pages.length, [pages]);
     const renderItems = useMemo(() => pages[page > pageCount - 1 ? pageCount - 1 : page], [pages, page, pageCount]);
+    useOppslagsloggkandidat(
+        oppslagshandling,
+        !isLoading && selectedKey && oppslagshandling
+            ? (renderItems ?? []).map((item) => String(keyExtractor(item)))
+            : []
+    );
 
     useEffect(() => {
         if (selectedKey) {

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { AntallTreff } from 'src/components/AntallTreff';
 import { VarselDetail } from 'src/components/varsler/Details';
 import { VarslerPrint } from 'src/components/varsler/VarslerPrint';
+import { useOppslagsloggkandidat, useRegistrerOppslag } from 'src/lib/oppslagslogg/OppslagsloggPilot';
 import { trackVisDetaljvisning } from 'src/utils/analytics';
 import { ENDASH, emptyReplacement, formaterDato } from 'src/utils/string-utils';
 import { useFilterVarsler, type VarselData } from './utils';
@@ -39,16 +40,9 @@ export const VarslerListe = () => {
     const { varsler, isLoading, isError } = useFilterVarsler();
     const [page, setPage] = useState(1);
     const [sort, setSort] = useState<SortState | undefined>({ orderBy: 'varslingstidspunkt', direction: 'descending' });
+    const registrer = useRegistrerOppslag();
 
     const rowsPerPage = 50;
-
-    if (isError) return;
-
-    if (isLoading) return <Skeleton variant="rounded" height={166} />;
-
-    if (!varsler || varsler.length === 0) {
-        return <Alert variant="info">Brukeren har ingen varsler.</Alert>;
-    }
 
     const handleSort = (sortKey: string) => {
         setSort((prevSort) =>
@@ -81,6 +75,15 @@ export const VarslerListe = () => {
     });
 
     const paginatedData = sortedData.slice((page - 1) * rowsPerPage, page * rowsPerPage);
+    useOppslagsloggkandidat('VARSLER', !isError && !isLoading ? paginatedData.map((varsel) => varsel.eventId) : []);
+
+    if (isError) return;
+
+    if (isLoading) return <Skeleton variant="rounded" height={166} />;
+
+    if (varsler.length === 0) {
+        return <Alert variant="info">Brukeren har ingen varsler.</Alert>;
+    }
 
     return (
         <VStack gap="space-16">
@@ -120,7 +123,10 @@ export const VarslerListe = () => {
                                 key={`${index}-${varsel.tittel}`}
                                 content={<VarselDetail valgtVarsel={varsel} />}
                                 onOpenChange={(isOpen) => {
-                                    if (isOpen) trackVisDetaljvisning('varslinger', 'åpnet varselexpandable');
+                                    if (isOpen) {
+                                        registrer?.('VARSEL', [varsel.eventId]);
+                                        trackVisDetaljvisning('varslinger', 'åpnet varselexpandable');
+                                    }
                                 }}
                             >
                                 <Table.DataCell>{varsel.tittel}</Table.DataCell>

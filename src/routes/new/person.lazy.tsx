@@ -1,7 +1,7 @@
 import { Alert, Box, Heading, HStack, Skeleton, VStack } from '@navikt/ds-react';
-import { createLazyFileRoute, Navigate, Outlet, useRouterState } from '@tanstack/react-router';
+import { createLazyFileRoute, Navigate, Outlet, useRouter, useRouterState } from '@tanstack/react-router';
 import { useAtomValue } from 'jotai';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import { Group, Panel, Separator, useDefaultLayout } from 'react-resizable-panels';
 import { AvslattTilgang } from 'src/components/Enkelttilgang/AvslattTilgang';
 import { TraadList } from 'src/components/Meldinger/List';
@@ -10,6 +10,7 @@ import { PersonLinje } from 'src/components/PersonLinje';
 import { PersonSidebarMenu } from 'src/components/PersonSidebar';
 import { YtelserList } from 'src/components/ytelser/List';
 import { useTilgangskontroll } from 'src/lib/clients/modiapersonoversikt-api';
+import { OppslagsloggPilot } from 'src/lib/oppslagslogg/OppslagsloggPilot';
 import { aktivBrukerAtom } from 'src/lib/state/context';
 import { meldingPanelIsOpenAtom } from 'src/lib/state/dialog';
 export const Route = createLazyFileRoute('/new/person')({
@@ -29,6 +30,14 @@ function PersonRoute() {
 function PersonRouteMedTilgang() {
     const tilgang = useTilgangskontroll();
     const brukerId = useAtomValue(aktivBrukerAtom);
+    const router = useRouter();
+    const apnerStandardoversikt = useCallback(
+        () =>
+            ['/new/person', '/new/person/', '/new/person/hjem', '/new/person/oversikt'].includes(
+                router.state.location.pathname
+            ),
+        [router]
+    );
 
     if (tilgang.isPending) return <Skeleton variant="rectangle" height="4rem" />;
     if (tilgang.isError)
@@ -40,7 +49,11 @@ function PersonRouteMedTilgang() {
     if (!tilgang.data.harTilgang) {
         return <AvslattTilgang begrunnelse={tilgang.data.message} brukerId={brukerId} />;
     }
-    return <PersonLayout />;
+    return (
+        <OppslagsloggPilot personKey={brukerId} vedPersonoppslag={apnerStandardoversikt}>
+            <PersonLayout />
+        </OppslagsloggPilot>
+    );
 }
 
 const MOBILE_BREAKPOINT = '(max-width: 479px)';

@@ -6,6 +6,7 @@ import { MeldingActionMenu } from 'src/components/Meldinger/Detail/MeldingAction
 import { TraadOppgaver } from 'src/components/Meldinger/Detail/TraadOppgaver';
 import { useFilterMeldinger, useTraader } from 'src/components/Meldinger/List/utils';
 import { useSetTraadIdQueryParam } from 'src/components/Meldinger/useSetTraadIdQueryParam';
+import { useOppslagsloggkandidat } from 'src/lib/oppslagslogg/OppslagsloggPilot';
 import type { Traad } from 'src/lib/types/modiapersonoversikt-api';
 import { formatterDatoTid } from 'src/utils/date-utils';
 import { formaterDato } from 'src/utils/string-utils';
@@ -14,6 +15,7 @@ import { Journalposter } from './Journalposter';
 import { Meldinger } from './Meldinger';
 
 const TraadDetailContent = ({ traad }: { traad: Traad }) => {
+    useOppslagsloggkandidat('DIALOG', [traad.traadId]);
     const kanBesvares = traadKanBesvares(traad);
     const melding = nyesteMelding(traad);
     const sendtTilSladding = traad.meldinger.some((melding) => melding.sendtTilSladding);

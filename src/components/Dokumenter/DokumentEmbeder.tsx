@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { postConfig } from 'src/api/config';
 import { CenteredLazySpinner } from 'src/components/LazySpinner';
+import { useOppslagsloggkandidat, useRegistrerOppslag } from 'src/lib/oppslagslogg/OppslagsloggPilot';
 
 type Omit<T, U> = Pick<T, Exclude<keyof T, U>>;
 
@@ -32,13 +33,18 @@ const useDownloadDocument = (url: string, fnr: string, onError: (status: number)
             const blob = await response.blob();
             const blobUrl = URL.createObjectURL(blob);
 
-            return { blobUrl, contentType };
+            return { blobUrl, contentType, harInnhold: blob.size > 0 };
         }
     });
 };
 
 export const DokumentEmbeder = ({ url, fnr, onError, children }: DokumentViewerProps) => {
     const { data, isLoading, isError } = useDownloadDocument(url, fnr, onError);
+    const registrer = useRegistrerOppslag();
+    useOppslagsloggkandidat(
+        'DOKUMENT',
+        !isLoading && !isError && data?.harInnhold && canEmbedFileType(data.contentType) ? [url] : []
+    );
 
     if (isLoading) {
         return <CenteredLazySpinner />;
@@ -55,7 +61,9 @@ export const DokumentEmbeder = ({ url, fnr, onError, children }: DokumentViewerP
             <HStack gap="space-8">
                 <BodyShort size="small" weight="semibold">
                     Vedlegget kan ikke vises i nettleseren. Last ned filen for å se innholdet.{' '}
-                    <a href={blobUrl}>Last ned dokument</a>
+                    <a href={blobUrl} onClick={() => data.harInnhold && registrer?.('DOKUMENT', [url])}>
+                        Last ned dokument
+                    </a>
                 </BodyShort>
             </HStack>
         );

@@ -22,6 +22,7 @@ import {
     useOppslagArbeidssoekerregisteret,
     useSykefravaersoppfolging
 } from 'src/lib/clients/modiapersonoversikt-api';
+import { useOppslagsloggkandidat } from 'src/lib/oppslagslogg/OppslagsloggPilot';
 import { formatterDato } from 'src/utils/date-utils';
 import { datoEllerNull } from 'src/utils/string-utils';
 
@@ -235,13 +236,20 @@ const ArbeidssoekerregisteretDetaljer = () => {
 };
 
 const OppfolgingPageContent = () => {
-    const { errorMessages: gjeldende14aVedtakErrorMessage, isError: gjeldende14aVedtakErro } = useGjeldende14aVedtak();
-    const { errorMessages: arbeidsoppfolgingErrorMessage, isError: arbeidsoppfolgingError } = useArbeidsoppfolging();
-    const { errorMessages: syfoErrorMessage } = useSykefravaersoppfolging();
-    const { errorMessages: arbeidssoekerregisteretErrorMessage } = useOppslagArbeidssoekerregisteret();
+    const vedtak = useGjeldende14aVedtak();
+    const oppfolging = useArbeidsoppfolging();
+    const syfo = useSykefravaersoppfolging();
+    const arbeidssoker = useOppslagArbeidssoekerregisteret();
+    const viserPersonopplysninger =
+        (!oppfolging.isError && oppfolging.data?.oppfolging) ||
+        (!vedtak.isError && vedtak.data?.gjeldende14aVedtak) ||
+        (!syfo.isError && syfo.data?.sykefravaersoppfolging?.length) ||
+        (!oppfolging.isError && oppfolging.data && !arbeidssoker.isError && arbeidssoker.data);
 
-    const doubleErrors = arbeidsoppfolgingError && gjeldende14aVedtakErro;
-    const hasErrors = arbeidsoppfolgingError || gjeldende14aVedtakErro;
+    useOppslagsloggkandidat('OPPFOLGING', viserPersonopplysninger ? ['oppfolging'] : []);
+
+    const doubleErrors = oppfolging.isError && vedtak.isError;
+    const hasErrors = oppfolging.isError || vedtak.isError;
     return (
         <VStack gap="space-4" minHeight="0" overflow="auto">
             <Heading visuallyHidden as="h2" size="small">
@@ -249,10 +257,10 @@ const OppfolgingPageContent = () => {
             </Heading>
             <AlertBanner
                 alerts={[
-                    ...arbeidsoppfolgingErrorMessage,
-                    ...gjeldende14aVedtakErrorMessage,
-                    ...syfoErrorMessage,
-                    ...arbeidssoekerregisteretErrorMessage
+                    ...oppfolging.errorMessages,
+                    ...vedtak.errorMessages,
+                    ...syfo.errorMessages,
+                    ...arbeidssoker.errorMessages
                 ]}
             />
             {!doubleErrors && (

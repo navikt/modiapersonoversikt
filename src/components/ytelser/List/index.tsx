@@ -42,6 +42,7 @@ const YtelseList = () => {
             renderItem={({ item }) => <YtelseItem ytelse={item} />}
             onSelectItem={(ytelse) => navigate({ search: { id: getUnikYtelseKey(ytelse) } })}
             selectedItem={selectedItem}
+            oppslagshandling="YTELSER"
         />
     );
 };

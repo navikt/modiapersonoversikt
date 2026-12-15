@@ -4,6 +4,7 @@ import usePrinter from 'src/components/Print/usePrinter';
 import { UtbetalingDetail } from 'src/components/Utbetaling/Detail';
 import { datoVisning, formaterNOK, getAlleYtelseTyper, getUtbetalingId } from 'src/components/Utbetaling/utils';
 import type { Utbetaling } from 'src/generated/modiapersonoversikt-api';
+import { useOppslagsloggkandidat, useRegistrerOppslag } from 'src/lib/oppslagslogg/OppslagsloggPilot';
 import { trackVisDetaljvisning } from 'src/utils/analytics';
 
 const getUtbetalingsDetaljer = (utbetaling: Utbetaling) => {
@@ -13,6 +14,7 @@ const getUtbetalingsDetaljer = (utbetaling: Utbetaling) => {
 const UtbetalingRad = ({ utbetaling }: { utbetaling: Utbetaling }) => {
     const printer = usePrinter();
     const PrinterWrapper = printer.printerWrapper;
+    const registrer = useRegistrerOppslag();
 
     return (
         <Table.ExpandableRow
@@ -21,6 +23,7 @@ const UtbetalingRad = ({ utbetaling }: { utbetaling: Utbetaling }) => {
             expandOnRowClick
             onOpenChange={(isOpen) => {
                 if (isOpen) {
+                    registrer?.('UTBETALING', [getUtbetalingId(utbetaling)]);
                     trackVisDetaljvisning('utbetalinger', 'åpnet enkel utbetaling');
                 } else {
                     trackVisDetaljvisning('utbetalinger', 'lukket enkel utbetaling');
@@ -51,7 +54,11 @@ const UtbetalingRad = ({ utbetaling }: { utbetaling: Utbetaling }) => {
     );
 };
 
-export const UtbetalingerTabell = ({ utbetalinger }: { utbetalinger: Utbetaling[] }) => {
+export const UtbetalingerTabell = ({ utbetalinger, vises }: { utbetalinger: Utbetaling[]; vises: boolean }) => {
+    useOppslagsloggkandidat(
+        'UTBETALINGER',
+        vises ? utbetalinger.map((utbetaling) => `rad:${getUtbetalingId(utbetaling)}`) : []
+    );
     return (
         <Table>
             <Table.Header>

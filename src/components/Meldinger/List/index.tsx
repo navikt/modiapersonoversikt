@@ -14,7 +14,7 @@ export const TraadList = () => (
 const routeApi = getRouteApi('/new/person/meldinger');
 
 const Traader = () => {
-    const { isLoading } = useTraader();
+    const { isLoading, isError } = useTraader();
     const filteredMeldinger = useFilterMeldinger();
     const antallListeElementer = 50;
     const navigate = routeApi.useNavigate();
@@ -43,6 +43,7 @@ const Traader = () => {
             renderItem={({ item }) => <TraadItem traad={item} />}
             onSelectItem={(traad) => navigate({ search: { traadId: traad.traadId } })}
             selectedItem={selectedItem}
+            oppslagshandling={isError ? undefined : 'MELDINGER'}
         />
     );
 };

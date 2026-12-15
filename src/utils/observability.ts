@@ -53,7 +53,7 @@ export const initializeObservability = () => {
                 new TracingInstrumentation(),
                 new ReactIntegration()
             ].filter((v): v is Instrumentation => !!v),
-            ignoreUrls: [/\d{11}/],
+            ignoreUrls: [/\d{11}/, /\/rest\/oppslagslogg-kandidater$/],
             beforeSend: stripItem
         });
     } catch (e) {
