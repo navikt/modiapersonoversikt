@@ -1,15 +1,33 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, waitFor } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Enkelttilgang } from '.';
 import { AvslattTilgang } from './AvslattTilgang';
 import { hentEnkelttilgangStatus, sendEnkelttilgang } from './api';
 import * as skjemaModul from './lastSkjema';
+import type { Innsending, Suksesshandling } from './types';
 
 vi.mock('./api', () => ({
     hentEnkelttilgangStatus: vi.fn(),
     sendEnkelttilgang: vi.fn()
 }));
+
+class SkjemaStub extends HTMLElement {
+    open = false;
+    brukerId = '';
+    onSubmit?: Innsending;
+    suksesshandling?: Suksesshandling;
+
+    disconnectedCallback() {
+        this.brukerId = '';
+    }
+}
+
+customElements.define('midlertidig-tilgang-skjema', SkjemaStub);
+
+beforeEach(() => {
+    vi.spyOn(skjemaModul, 'lastSkjema').mockResolvedValue(true);
+});
 
 afterEach(() => {
     vi.restoreAllMocks();
@@ -97,10 +115,9 @@ it.each([false, true])('viser sentrert innhold bare når backend tillater enkelt
 it('laster først etter godkjent søkerettighet og sperrer åpning til skjemaet er lastet', async () => {
     const rettighet = Promise.withResolvers<boolean>();
     const innlasting = Promise.withResolvers<void>();
-    const registrerSkjema = skjemaModul.lastSkjema;
     const lastSkjema = vi.spyOn(skjemaModul, 'lastSkjema').mockImplementation(async () => {
         await innlasting.promise;
-        return registrerSkjema();
+        return true;
     });
     vi.mocked(hentEnkelttilgangStatus).mockReturnValue(rettighet.promise);
     const client = new QueryClient();
@@ -145,10 +162,9 @@ it('viser lastefeil uten å opprette skjema eller prøve automatisk på nytt', a
 it('bruker gjeldende person når innlastingen fullføres etter personbytte', async () => {
     vi.mocked(hentEnkelttilgangStatus).mockResolvedValue(true);
     const innlasting = Promise.withResolvers<void>();
-    const registrerSkjema = skjemaModul.lastSkjema;
     const lastSkjema = vi.spyOn(skjemaModul, 'lastSkjema').mockImplementation(async () => {
         await innlasting.promise;
-        return registrerSkjema();
+        return true;
     });
     const client = new QueryClient();
     const view = (brukerId: string) => (
@@ -170,10 +186,9 @@ it('bruker gjeldende person når innlastingen fullføres etter personbytte', asy
 it('oppretter ikke et element når innlastingen fullføres etter avmontering', async () => {
     vi.mocked(hentEnkelttilgangStatus).mockResolvedValue(true);
     const innlasting = Promise.withResolvers<void>();
-    const registrerSkjema = skjemaModul.lastSkjema;
     const lastSkjema = vi.spyOn(skjemaModul, 'lastSkjema').mockImplementation(async () => {
         await innlasting.promise;
-        return registrerSkjema();
+        return true;
     });
     const client = new QueryClient();
     const { container, unmount } = render(

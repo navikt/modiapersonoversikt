@@ -12,12 +12,14 @@ export const getEnvFromHost = () => {
     switch (window.location.host) {
         case 'app.adeo.no':
         case 'modiapersonoversikt.intern.nav.no':
+        case 'modiaflate.intern.nav.no':
             return 'prod';
         case 'app-q1.adeo.no':
             return 'q1';
         case 'app-q0.adeo.no':
             return 'q0';
         case 'modiapersonoversikt.intern.dev.nav.no':
+        case 'modiaflate.intern.dev.nav.no':
             return 'q2';
     }
     return 'mock';

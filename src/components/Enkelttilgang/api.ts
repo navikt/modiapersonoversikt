@@ -1,5 +1,5 @@
-import type { Innsending, Innsendingsresultat } from '@navikt/midlertidig-tilgang-skjema';
 import { apiBaseUri, postConfig } from 'src/api/config';
+import type { Innsending, Innsendingsresultat } from './types';
 
 const headers = { 'content-type': 'application/json', 'X-Modia-Enkelttilgang': '1' };
 

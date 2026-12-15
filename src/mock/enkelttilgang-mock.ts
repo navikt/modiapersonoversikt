@@ -1,5 +1,5 @@
-import type { Innsendingsforesporsel } from '@navikt/midlertidig-tilgang-skjema';
 import { HttpResponse, http, type PathParams } from 'msw';
+import type { Innsendingsforesporsel } from 'src/components/Enkelttilgang/types';
 import { apiBaseUri } from '../api/config';
 
 // Syntetisk ident med testmåned (+80) og gyldige kontrollsifre.
