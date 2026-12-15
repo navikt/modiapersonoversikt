@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { Utbetaling } from 'src/generated/modiapersonoversikt-api';
 import { getAapMockScenario } from 'src/mock/utbetalinger/aapUtbetalingerMock';
+import { formaterNOK } from 'src/utils/string-utils';
 import { TotaltForPeriode } from './TotaltForPeriode';
-import { formaterNOK } from './utils';
 
 const data = vi.hoisted(() => ({
     utbetalinger: [] as Utbetaling[],

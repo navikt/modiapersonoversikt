@@ -1,5 +1,5 @@
-import type { Tekst } from './domain';
-import { rapporterBruk } from './sokUtils';
+import type { Tekst } from 'src/lib/types/skrivestotte';
+import { rapporterBruk } from 'src/utils/standardtekster';
 
 const tekst: Tekst = {
     id: 'standardtekst-id',

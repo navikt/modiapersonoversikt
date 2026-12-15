@@ -1,7 +1,6 @@
 import { useSearch } from '@tanstack/react-router';
 import dayjs from 'dayjs';
 import { useAtomValue } from 'jotai';
-import { getPeriodeFromYtelser } from 'src/app/personside/infotabs/utbetalinger/utils/utbetalinger-utils';
 import { getPeriodFromOption } from 'src/components/DateFilters/DatePeriodSelector';
 import { PeriodType } from 'src/components/DateFilters/types';
 import { type UtbetalingFilter, utbetalingFilterAtom } from 'src/components/Utbetaling/Filter';
@@ -14,7 +13,7 @@ import type {
     YtelseKomponent
 } from 'src/lib/types/modiapersonoversikt-api';
 import type { Periode } from 'src/models/tid';
-import { datoSynkende, datoVerbose, formatterDato } from 'src/utils/date-utils';
+import { datoSynkende, datoVerbose, formatterDato, getPeriodeFromYtelser } from 'src/utils/date-utils';
 import { type Group, groupBy } from 'src/utils/groupArray';
 import { sorterAlfabetisk } from 'src/utils/string-utils';
 
@@ -146,10 +145,6 @@ export const oppsummerUtbetalteYtelser = (utbetalinger: Utbetaling[]): YtelseOpp
                 }))
             };
         });
-};
-
-export const formaterNOK = (belop: number): string => {
-    return belop.toLocaleString('no', { minimumFractionDigits: 2 });
 };
 
 export const summertNettobelopFraUtbetalinger = (utbetalinger: Utbetaling[]): number => {

@@ -1,12 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
 
-const indexSearchSchema = z.object({
-    sokFnrCode: z.string().optional(),
-    sokFnr: z.string().optional(),
-    henvendelseId: z.string().optional(),
-    oppgaveId: z.string().optional(),
-    behandlingsId: z.string().optional()
+const legacySearchParam = z.union([z.string(), z.number()]).transform(String).optional();
+
+export const indexSearchSchema = z.object({
+    sokFnrCode: legacySearchParam,
+    sokFnr: legacySearchParam,
+    henvendelseId: legacySearchParam,
+    oppgaveId: legacySearchParam,
+    behandlingsId: legacySearchParam
 });
 
 export const Route = createFileRoute('/')({
