@@ -1,5 +1,4 @@
-import { Accordion, BodyShort, Heading, InlineMessage, Tag, VStack } from '@navikt/ds-react';
-import dayjs from 'dayjs';
+import { Accordion, BodyShort, Heading, InlineMessage, VStack } from '@navikt/ds-react';
 import { KopierFnrKnapp } from 'src/components/PersonLinje/common/KopierFnrKnapp';
 import Personopplysninger from 'src/components/PersonLinje/Personopplysninger';
 import { hentSkjulingsaarsakTekst } from 'src/components/PersonLinje/skjulingsaarsak';
@@ -7,19 +6,10 @@ import { hentNavn, hentPeriodeTekst } from 'src/components/PersonLinje/utils';
 import type { Fullmaktsoppdrag, Vergeoppdrag } from 'src/lib/types/modiapersonoversikt-api';
 import { formaterRettighetstemaer } from 'src/utils/fullmakt-utils';
 import { formaterDato } from 'src/utils/string-utils';
+import type { RepresentasjonMedStatus, Representasjonsstatus } from '../../representasjonsstatus';
+import { StatusTag } from './StatusTag';
 
 type Oppdrag = Fullmaktsoppdrag | Vergeoppdrag;
-type Status = 'Aktiv' | 'Fremtidig' | 'Historisk';
-
-function hentStatus(oppdrag: Oppdrag): Status {
-    if ('aktivt' in oppdrag) {
-        return oppdrag.aktivt ? 'Aktiv' : 'Historisk';
-    }
-    if (dayjs(oppdrag.gyldigFraOgMed).isAfter(dayjs(), 'day')) {
-        return 'Fremtidig';
-    }
-    return oppdrag.gyldigTilOgMed && dayjs(oppdrag.gyldigTilOgMed).isBefore(dayjs(), 'day') ? 'Historisk' : 'Aktiv';
-}
 
 function hentOppdragsnavn({ person }: Oppdrag) {
     return person.skjulingsaarsak
@@ -61,18 +51,18 @@ export function Oppdragsliste({
     harFeil
 }: {
     tittel: 'Er verge for' | 'Har fullmakt for';
-    oppdrag: Oppdrag[];
+    oppdrag: RepresentasjonMedStatus<Oppdrag>[];
     harFeil: boolean;
 }) {
     if (oppdrag.length === 0 && !harFeil) {
         return null;
     }
-    const rekkefolge: Record<Status, number> = { Aktiv: 0, Fremtidig: 1, Historisk: 2 };
+    const rekkefolge: Record<Representasjonsstatus, number> = { Aktiv: 0, Fremtidig: 1, Utgått: 2 };
     const sortert = oppdrag.toSorted(
         (a, b) =>
-            rekkefolge[hentStatus(a)] - rekkefolge[hentStatus(b)] ||
-            b.gyldigFraOgMed.localeCompare(a.gyldigFraOgMed) ||
-            String(a.id).localeCompare(String(b.id))
+            rekkefolge[a.status] - rekkefolge[b.status] ||
+            b.forhold.gyldigFraOgMed.localeCompare(a.forhold.gyldigFraOgMed) ||
+            String(a.forhold.id).localeCompare(String(b.forhold.id))
     );
     return (
         <VStack gap="space-8" as="section" aria-label={tittel}>
@@ -88,28 +78,19 @@ export function Oppdragsliste({
             )}
             {sortert.length > 0 && (
                 <Accordion size="small" indent={false}>
-                    {sortert.map((forhold) => {
-                        const status = hentStatus(forhold);
-                        return (
-                            <Accordion.Item key={forhold.id}>
-                                <Accordion.Header className="wrap-anywhere">
-                                    <VStack as="span" align="start">
-                                        <span>{hentOppdragsnavn(forhold)}</span>
-                                        <Tag
-                                            variant="moderate"
-                                            size="xsmall"
-                                            data-color={status === 'Aktiv' ? 'success' : 'neutral'}
-                                        >
-                                            {status}
-                                        </Tag>
-                                    </VStack>
-                                </Accordion.Header>
-                                <Accordion.Content>
-                                    <Oppdragsdetaljer oppdrag={forhold} />
-                                </Accordion.Content>
-                            </Accordion.Item>
-                        );
-                    })}
+                    {sortert.map(({ forhold, status }) => (
+                        <Accordion.Item key={forhold.id}>
+                            <Accordion.Header className="wrap-anywhere">
+                                <VStack as="span" align="start">
+                                    <span>{hentOppdragsnavn(forhold)}</span>
+                                    <StatusTag status={status} />
+                                </VStack>
+                            </Accordion.Header>
+                            <Accordion.Content>
+                                <Oppdragsdetaljer oppdrag={forhold} />
+                            </Accordion.Content>
+                        </Accordion.Item>
+                    ))}
                 </Accordion>
             )}
         </VStack>

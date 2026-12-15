@@ -131,16 +131,19 @@ test.describe('Representasjon på ny hjemside', () => {
             await fullmaktsgiver.focus();
             await fullmaktsgiver.press('Enter');
             await expect(fullmakt.getByText('Leserettigheter: dagpenger')).toBeVisible();
-            const skjult = fullmakt.getByRole('button', { name: 'Personopplysninger skjult Historisk' });
-            await expect(skjult.getByText('Historisk', { exact: true })).toHaveAttribute('data-color', 'neutral');
+            const skjultKnapp = page.getByRole('button', { name: 'Personopplysninger skjult Utgått' });
+            const skjult = fullmakt.locator(skjultKnapp);
+            await expect(skjult.getByText('Utgått', { exact: true })).toHaveAttribute('data-color', 'danger');
             await skjult.click();
             const skjultInnhold = fullmakt
                 .locator('.aksel-accordion__item')
-                .filter({ has: page.getByRole('button', { name: 'Personopplysninger skjult Historisk' }) })
+                .filter({ has: skjultKnapp })
                 .locator('.aksel-accordion__content');
             await expect(skjult).toHaveAttribute('aria-expanded', 'true');
             await expect(skjultInnhold.getByText('Personopplysninger skjult', { exact: true })).toBeVisible();
             await expect(skjultInnhold.getByRole('button', { name: /kopier/i })).toHaveCount(0);
+            await expect(page.getByRole('button', { name: /Tidligere Verge.*Utgått/i })).toBeVisible();
+            await expect(page.getByRole('button', { name: /Truls Tøffel/i })).toHaveCount(0);
             const resultat = await new AxeBuilder({ page })
                 .include('section[aria-label="Er verge for"]')
                 .include('section[aria-label="Har fullmakt for"]')
@@ -189,7 +192,8 @@ test.describe('Representasjon på ny hjemside', () => {
         await expect(page.getByRole('button', { name: 'Testperson Fullmaktsgiver Aktiv' })).toHaveCount(0);
     });
 
-    test('viser ikke de nye listene i ny oversikt eller når Hjem er slått av', async ({ page }) => {
+    test('Oversikt beholder aktive etiketter uten å vise representasjonsdetaljer', async ({ page }) => {
+        await page.clock.setFixedTime(new Date('2026-12-14T12:00:00+01:00'));
         for (const scenario of ['normal', 'home-disabled'] as const) {
             const path = scenario === 'normal' ? '/new/person/oversikt' : '/new/person/hjem';
             if (scenario === 'home-disabled') {
@@ -200,8 +204,14 @@ test.describe('Representasjon på ny hjemside', () => {
             await expect(page).toHaveURL(/\/new\/person\/oversikt(?:[?#]|$)/);
             await expect(page.getByTestId('person-route')).toBeVisible();
             await page.waitForLoadState('networkidle');
-            await expect(page.getByRole('heading', { name: 'Er verge for', exact: true })).toHaveCount(0);
-            await expect(page.getByRole('heading', { name: 'Har fullmakt for', exact: true })).toHaveCount(0);
+            const personlinje = page.locator('#personlinje-header');
+            await expect(personlinje.getByText('Vergemål', { exact: true })).toBeVisible();
+            await expect(personlinje.getByText('Fullmakt', { exact: true })).toBeVisible();
+            await expect(
+                page.getByRole('heading', {
+                    name: /^(Representasjon og rettslig handleevne|Bruker er under vergemål|Vergemål|Verger|Fullmektige|Er verge for|Har fullmakt for)$/
+                })
+            ).toHaveCount(0);
             if (scenario === 'home-disabled') {
                 await expect(page.getByRole('link', { name: /^Hjem/ })).toHaveCount(0);
             }

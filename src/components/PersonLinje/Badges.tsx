@@ -1,7 +1,7 @@
 import { Heading, Tag } from '@navikt/ds-react';
-import dayjs from 'dayjs';
 import { usePersonData } from 'src/lib/clients/modiapersonoversikt-api';
 import { AdresseBeskyttelseKode, type PersonData } from 'src/lib/types/modiapersonoversikt-api';
+import { hentRepresentasjonsstatus, hentVergemalstatus, useRepresentasjonsdato } from './representasjonsstatus';
 
 export const PersonBadges = () => {
     const { data } = usePersonData();
@@ -101,7 +101,8 @@ function ManuellStatusBadge({ kontaktInfo }: { kontaktInfo: PersonData['kontaktI
 }
 
 function VergemalBadge({ vergemal }: { vergemal: PersonData['vergemal'] }) {
-    if (vergemal.isEmpty()) {
+    const iDag = useRepresentasjonsdato();
+    if (!vergemal.some((verge) => hentVergemalstatus(verge, iDag) === 'Aktiv')) {
         return null;
     }
 
@@ -161,12 +162,8 @@ function DodsboBadge({ dodsbo }: { dodsbo: PersonData['dodsbo'] }) {
 }
 
 function FullmaktBadge({ fullmektige }: { fullmektige: PersonData['fullmektige'] }) {
-    const iDag = dayjs();
-    const harAktivFullmakt = fullmektige.some(
-        ({ fullmakt }) =>
-            !dayjs(fullmakt.gyldigFraOgMed).isAfter(iDag, 'day') &&
-            (!fullmakt.gyldigTilOgMed || !dayjs(fullmakt.gyldigTilOgMed).isBefore(iDag, 'day'))
-    );
+    const iDag = useRepresentasjonsdato();
+    const harAktivFullmakt = fullmektige.some(({ fullmakt }) => hentRepresentasjonsstatus(fullmakt, iDag) === 'Aktiv');
 
     if (!harAktivFullmakt) {
         return null;

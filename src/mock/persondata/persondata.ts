@@ -1,3 +1,4 @@
+import dayjs from 'dayjs';
 import { erGyldigFødselsnummer } from 'nav-faker/dist/personidentifikator/helpers/fodselsnummer-utils';
 import {
     AdresseBeskyttelse,
@@ -30,7 +31,37 @@ const ikkeRegistrert = false;
 
 export function hentPersondata(fodselsnummer: string): PersonData | null {
     if (fodselsnummer === aremark.personIdent) {
-        return { feilendeSystemer: [], person: aremark };
+        const iDag = dayjs();
+        const nyligUtlopt = iDag.subtract(1, 'month').format('YYYY-MM-DD') as LocalDate;
+        return {
+            feilendeSystemer: [],
+            person: {
+                ...aremark,
+                fullmektige: aremark.fullmektige.map((fullmektig, index) =>
+                    index === 1
+                        ? { ...fullmektig, fullmakt: { ...fullmektig.fullmakt, gyldigTilOgMed: nyligUtlopt } }
+                        : fullmektig
+                ),
+                fullmaktsgivere: aremark.fullmaktsgivere.map((oppdrag) =>
+                    oppdrag.gyldigTilOgMed ? { ...oppdrag, gyldigTilOgMed: nyligUtlopt } : oppdrag
+                ),
+                historiskeVergemal: [
+                    ...aremark.historiskeVergemal,
+                    {
+                        ident: null,
+                        historisk: true,
+                        navn: { fornavn: 'Testperson', mellomnavn: null, etternavn: 'Tidligere Verge' },
+                        vergesakstype: 'Voksen',
+                        omfang: 'Økonomiske forhold',
+                        embete: null,
+                        gyldighetsPeriode: {
+                            gyldigFraOgMed: iDag.subtract(1, 'year').format('YYYY-MM-DD') as LocalDate,
+                            gyldigTilOgMed: nyligUtlopt
+                        }
+                    }
+                ]
+            }
+        };
     }
     if (fodselsnummer === '05117608222') {
         return {

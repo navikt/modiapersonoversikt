@@ -1,5 +1,4 @@
 import { Accordion, BodyShort, Box, Detail, Heading, InlineMessage, Tag, VStack } from '@navikt/ds-react';
-import dayjs from 'dayjs';
 import { KopierFnrKnapp } from 'src/components/PersonLinje/common/KopierFnrKnapp';
 import Personopplysninger from 'src/components/PersonLinje/Personopplysninger';
 import { hentSkjulingsaarsakTekst } from 'src/components/PersonLinje/skjulingsaarsak';
@@ -8,7 +7,9 @@ import { type PersonData, PersonDataFeilendeSystemer } from 'src/lib/types/modia
 import { formaterRettighetstemaer } from 'src/utils/fullmakt-utils';
 import { capitalizeName } from 'src/utils/string-utils';
 import { formaterMobiltelefonnummer } from 'src/utils/telefon-utils';
+import type { RepresentasjonMedStatus } from '../../representasjonsstatus';
 import { harFeilendeSystemer, hentNavn, hentPeriodeTekst } from '../../utils';
+import { StatusTag } from './StatusTag';
 
 type Fullmektig = PersonData['fullmektige'][number];
 type Fullmakt = Fullmektig['fullmakt'];
@@ -75,10 +76,9 @@ function FullmaktDetaljer({ fullmakt }: { fullmakt: Fullmakt }) {
     );
 }
 
-export const Fullmakt = () => {
+export const Fullmakt = ({ fullmektige }: { fullmektige: RepresentasjonMedStatus<Fullmektig>[] }) => {
     const { data } = usePersonData();
     const person = data?.person;
-    const fullmektige = person?.fullmektige ?? [];
     const feilendeSystemer = data?.feilendeSystemer ?? [];
     const navnObjekt = person?.navn.firstOrNull();
     const brukersNavn = navnObjekt
@@ -86,7 +86,7 @@ export const Fullmakt = () => {
         : null;
     const reprApiFeil = harFeilendeSystemer(feilendeSystemer, PersonDataFeilendeSystemer.REPR_API);
 
-    if (fullmektige?.isEmpty() && !reprApiFeil) {
+    if (fullmektige.isEmpty() && !reprApiFeil) {
         return null;
     }
 
@@ -107,16 +107,10 @@ export const Fullmakt = () => {
                         {brukersNavn ? capitalizeName(brukersNavn) : 'ukjent navn'}.
                     </Detail>
                     <Accordion size="small" indent={false}>
-                        {fullmektige.map((fullmektig) => {
+                        {fullmektige.map(({ forhold: fullmektig, status }) => {
                             const fullmektigNavn = fullmektig.skjulingsaarsak
                                 ? `Fullmektig: ${hentSkjulingsaarsakTekst(fullmektig.skjulingsaarsak, fullmektig.tilgangsavslag)}`
                                 : hentNavn(fullmektig.navn, 'Ukjent fullmektig');
-                            const gyldigTilOgMed = fullmektig.fullmakt.gyldigTilOgMed
-                                ? dayjs(fullmektig.fullmakt.gyldigTilOgMed)
-                                : null;
-
-                            const gyldigFraOgMed = dayjs(fullmektig.fullmakt.gyldigFraOgMed);
-
                             return (
                                 <Accordion.Item key={fullmektig.fullmakt.fullmaktId}>
                                     <Accordion.Header>
@@ -124,19 +118,7 @@ export const Fullmakt = () => {
                                             {fullmektig.skjulingsaarsak
                                                 ? fullmektigNavn
                                                 : capitalizeName(fullmektigNavn)}
-                                            {gyldigFraOgMed.isAfter(dayjs(), 'day') ? (
-                                                <Tag variant="moderate" size="xsmall">
-                                                    Fremtidig
-                                                </Tag>
-                                            ) : gyldigTilOgMed?.isBefore(dayjs(), 'day') ? (
-                                                <Tag variant="moderate" size="xsmall">
-                                                    Historisk
-                                                </Tag>
-                                            ) : (
-                                                <Tag variant="moderate" size="xsmall" data-color="success">
-                                                    Aktiv
-                                                </Tag>
-                                            )}
+                                            <StatusTag status={status} />
                                         </VStack>
                                     </Accordion.Header>
                                     <Accordion.Content>

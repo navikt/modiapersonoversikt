@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import dayjs from 'dayjs';
 import {
     DodsboSkifteform,
     ForelderBarnRelasjonRolle,
@@ -21,9 +22,7 @@ import Sivilstand from './Details/Familie/Sivilstand';
 import SivilstandGammel from './Details/Familie/SivilstandGammel';
 import ForeldreAnsvar from './Details/ForeldreAnsvar';
 import KontaktinformasjonDodsbo from './Details/KontaktInfo/Dodsbo';
-import { Fullmakt } from './Details/Representasjon/Fullmakt';
-import Vergemal from './Details/Representasjon/Vergemal';
-import VergemalGammel from './Details/VergemalGammel';
+import { Representasjon } from './Details/Representasjon';
 import Personopplysninger from './Personopplysninger';
 
 let person: PersonData;
@@ -143,7 +142,7 @@ describe.each([...aarsaker, detaljertAvslag])('%s: %s', (skjulingsaarsak, tekst,
         expect(screen.queryByText(/Feilet ved uthenting/)).not.toBeInTheDocument();
     });
 
-    it.each([Fullmakt])('beholder fullmaktsmetadata uten tom kopieringsknapp (%s)', async (Komponent) => {
+    it('beholder fullmaktsmetadata uten tom kopieringsknapp', async () => {
         person.fullmektige = [
             {
                 ident: '',
@@ -162,7 +161,7 @@ describe.each([...aarsaker, detaljertAvslag])('%s: %s', (skjulingsaarsak, tekst,
                 }
             }
         ];
-        render(<Komponent />);
+        render(<Representasjon />);
         const utvid = screen.queryByRole('button', { name: /Fullmektig:/ });
         if (utvid) await userEvent.click(utvid);
         expect(screen.getAllByText(new RegExp(tekst)).length).toBeGreaterThan(0);
@@ -172,7 +171,7 @@ describe.each([...aarsaker, detaljertAvslag])('%s: %s', (skjulingsaarsak, tekst,
         expect(screen.queryByRole('button', { name: 'Endringslogg' })).not.toBeInTheDocument();
     });
 
-    it.each([Fullmakt])('viser fullmaktens ident uten skjult profil eller endringslogg (%s)', async (Komponent) => {
+    it('viser fullmaktens ident uten skjult profil eller endringslogg', async () => {
         person.fullmektige = [
             {
                 ident: '',
@@ -204,7 +203,7 @@ describe.each([...aarsaker, detaljertAvslag])('%s: %s', (skjulingsaarsak, tekst,
             }
         ];
         feilendeSystemer = [PersonDataFeilendeSystemer.PDL_TREDJEPARTSPERSONER];
-        render(<Komponent />);
+        render(<Representasjon />);
         const utvid = screen.queryByRole('button', { name: /Fullmektig:/ });
         if (utvid) await userEvent.click(utvid);
 
@@ -217,29 +216,25 @@ describe.each([...aarsaker, detaljertAvslag])('%s: %s', (skjulingsaarsak, tekst,
         expect(screen.getAllByText('Leserettigheter: arbeidsavklaringspenger').length).toBeGreaterThan(0);
     });
 
-    it.each([Vergemal, VergemalGammel])(
-        'beholder vergemålsmetadata uten personopplysninger (%s)',
-        async (Komponent) => {
-            person.vergemal = [
-                {
-                    ident: null,
-                    navn: null,
-                    skjulingsaarsak,
-                    tilgangsavslag,
-                    vergesakstype: 'Voksen',
-                    omfang: 'Økonomiske forhold',
-                    historisk: false
-                }
-            ];
-            render(<Komponent />);
-            const utvid = screen.queryByRole('button', { name: /Verge:/ });
-            if (utvid) await userEvent.click(utvid);
-            expect(screen.getAllByText(new RegExp(tekst)).length).toBeGreaterThan(0);
-            expect(screen.getByText(/Økonomiske forhold/)).toBeInTheDocument();
-            expect(screen.queryByText(/Ukjent|Navn ikke tilgjengelig/)).not.toBeInTheDocument();
-            expect(screen.queryByRole('button', { name: /Kopier/ })).not.toBeInTheDocument();
-        }
-    );
+    it('beholder vergemålsmetadata uten personopplysninger', async () => {
+        person.vergemal = [
+            {
+                ident: null,
+                navn: null,
+                skjulingsaarsak,
+                tilgangsavslag,
+                vergesakstype: 'Voksen',
+                omfang: 'Økonomiske forhold',
+                historisk: false
+            }
+        ];
+        render(<Representasjon />);
+        await userEvent.click(screen.getByRole('button', { name: /Verge:/ }));
+        expect(screen.getAllByText(new RegExp(tekst)).length).toBeGreaterThan(0);
+        expect(screen.getByText(/Økonomiske forhold/)).toBeInTheDocument();
+        expect(screen.queryByText(/Ukjent|Navn ikke tilgjengelig/)).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /Kopier/ })).not.toBeInTheDocument();
+    });
 
     it('beholder dødsboadressen og skifteformen når kontaktpersonen er skjult', () => {
         const dodsbo: PersonData['dodsbo'] = [
@@ -361,7 +356,7 @@ it.each([null, undefined, true, false])('viser bosted bare når adressene kan sa
     }
 });
 
-it('beholder historiske vergemål selv når flere vergers ident er skjult', async () => {
+it('beholder nylig utgåtte vergemål selv når flere vergers ident er skjult', async () => {
     person.historiskeVergemal = aarsaker.map(([skjulingsaarsak]) => ({
         ident: null,
         navn: null,
@@ -369,11 +364,11 @@ it('beholder historiske vergemål selv når flere vergers ident er skjult', asyn
         vergesakstype: 'Voksen',
         omfang: 'Økonomiske forhold',
         historisk: true,
-        gyldighetsPeriode: { gyldigFraOgMed: '2020-01-01', gyldigTilOgMed: '2021-01-01' }
+        gyldighetsPeriode: { gyldigTilOgMed: dayjs().subtract(1, 'month').format('YYYY-MM-DD') }
     }));
     feilendeSystemer = [PersonDataFeilendeSystemer.TILGANGSMASKINEN_TREDJEPARTSPERSONER];
-    render(<Vergemal />);
-    expect(screen.getAllByText('Historisk')).toHaveLength(2);
+    render(<Representasjon />);
+    expect(screen.getAllByText('Utgått')).toHaveLength(2);
     for (const [, tekst] of aarsaker) {
         await userEvent.click(screen.getByRole('button', { name: new RegExp(`Verge: ${tekst}`) }));
         expect(screen.getByText(tekst)).toBeInTheDocument();
