@@ -1,0 +1,2 @@
+import{Ga as e,Ia as t,za as n}from"./main-CTHG2VHN.js";import{t as r}from"./Details-DpyBA0QR.js";var i=t(),a=e();function o(){let e=(0,i.c)(1),t;return e[0]===Symbol.for(`react.memo_cache_sentinel`)?(t=(0,a.jsx)(r,{}),e[0]=t):t=e[0],t}var s=n(`/new/person/hjem`)({component:o});export{s as Route};
+//# sourceMappingURL=hjem.lazy-BQmq3xsb.js.map
