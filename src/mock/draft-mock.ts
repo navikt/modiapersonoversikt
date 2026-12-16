@@ -63,11 +63,8 @@ function matchContext(context: DraftContext, other: DraftContext, exact = true):
     });
 }
 
-const findDrafts: HttpResponseResolver = ({ request }) => {
-    const queryParams = new URL(request.url).searchParams;
-    const exact = queryParams.get('exact') === 'true';
-    // `exact` is not a part of the context, so we remove it before doing the comparison
-    const context: DraftContext = Object.fromEntries(queryParams.entries().filter(([key]) => key !== 'exact'));
+const findDrafts: HttpResponseResolver = async ({ request }) => {
+    const { context, exact = true } = (await request.json()) as { context: DraftContext; exact?: boolean };
     const matchedDrafts: Array<Draft> = drafts.filter((draft: Draft) => {
         return matchContext(draft.context, context, exact);
     });
@@ -81,6 +78,6 @@ const generateUid = () => {
 
 export const getDraftHandlers = () => [
     draftWsHandler,
-    http.get(`${import.meta.env.BASE_URL}proxy/modia-draft/api/draft`, delayed(2 * randomDelay(), findDrafts)),
+    http.post(`${import.meta.env.BASE_URL}proxy/modia-draft/api/draft/search`, delayed(2 * randomDelay(), findDrafts)),
     http.get(`${import.meta.env.BASE_URL}proxy/modia-draft/api/generate-uid`, delayed(2 * randomDelay(), generateUid))
 ];

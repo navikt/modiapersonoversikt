@@ -169,11 +169,11 @@ function useDraft(context: DraftContext, ifPresent: (draft: Draft) => void = () 
     }, [context, setDraftAtom]);
 
     useEffect(() => {
-        const queryParams = Object.entries(context)
-            .map(([key, value]) => `${key}=${value}`)
-            .join('&');
-
-        fetch(`${draftUrl}/api/draft?exact=true&${queryParams}`)
+        fetch(`${draftUrl}/api/draft/search`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ context })
+        })
             .then((resp) => {
                 if (resp.ok) {
                     return resp.json();
